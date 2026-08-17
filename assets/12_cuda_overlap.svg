@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">System Optimization: Hide Computation Inside Communication</title>
+  <desc id="desc">Academic diagram of a generic pipeline stage and three CUDA stream lanes. Receive, compute, and send operations for multiple micro-batches overlap in time, reducing exposed latency in a communication-bound decentralized setting.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1020"/>
+      <stop offset="1" stop-color="#0d1728"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14233a"/>
+      <stop offset="1" stop-color="#101b2e"/>
+    </linearGradient>
+    <linearGradient id="timeline" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b3450"/>
+      <stop offset="1" stop-color="#14263d"/>
+    </linearGradient>
+    <linearGradient id="cyanBlock" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3bc5d7"/>
+      <stop offset="1" stop-color="#5be0da"/>
+    </linearGradient>
+    <linearGradient id="purpleBlock" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8f7cf3"/>
+      <stop offset="1" stop-color="#b69cff"/>
+    </linearGradient>
+    <linearGradient id="orangeBlock" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e78c52"/>
+      <stop offset="1" stop-color="#f4b169"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.22"/>
+    </filter>
+    <marker id="arrowCyan" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#6de2e1"/>
+    </marker>
+    <marker id="arrowMuted" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#7e94ae"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+      .title { fill: #f5f7fb; font-weight: 700; }
+      .body { fill: #e6edf7; font-weight: 500; }
+      .muted { fill: #a5b5ca; font-weight: 400; }
+      .dim { fill: #7289a5; font-weight: 500; }
+      .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+      .smallcaps { letter-spacing: 2px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <path d="M64 184 H1536" stroke="#263a55" stroke-width="1"/>
+  <rect x="64" y="52" width="7" height="91" rx="3.5" fill="#56d8db"/>
+
+  <text x="88" y="73" class="sans smallcaps" font-size="15" fill="#72dfe1">DECENTRALIZED TRAINING OF FOUNDATION MODELS</text>
+  <text x="88" y="121" class="sans title" font-size="43">System Optimization: Hide Computation Inside Communication</text>
+  <text x="88" y="156" class="sans muted" font-size="20">Each pipeline stage overlaps receiving, computation, and sending using separate CUDA streams.</text>
+
+  <!-- Left: generic pipeline stage -->
+  <rect x="64" y="205" width="406" height="512" rx="24" fill="url(#panel)" stroke="#29425f" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="92" y="242" class="sans smallcaps" font-size="14" fill="#a9b9ce">GENERIC PIPELINE STAGE</text>
+  <rect x="370" y="224" width="68" height="28" rx="14" fill="#17384b" stroke="#3ccbd4" stroke-width="1"/>
+  <text x="404" y="243" text-anchor="middle" class="sans" font-size="14" fill="#83e7e3" font-weight="700">stage j</text>
+
+  <text x="96" y="276" class="sans smallcaps" font-size="12" fill="#68dfe0">FORWARD</text>
+  <text x="295" y="276" class="sans smallcaps" font-size="12" fill="#c4b6ff">BACKWARD</text>
+
+  <!-- Forward flow -->
+  <rect x="92" y="291" width="148" height="43" rx="12" fill="#1b2f47" stroke="#48627c"/>
+  <text x="166" y="318" text-anchor="middle" class="sans body" font-size="15">Stage j−1</text>
+  <path d="M166 335 V362" stroke="#6de2e1" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <text x="100" y="355" class="sans dim" font-size="11">activation</text>
+  <rect x="92" y="372" width="148" height="48" rx="12" fill="#153942" stroke="#42ccd3" stroke-width="1.3"/>
+  <text x="166" y="402" text-anchor="middle" class="sans body" font-size="16" font-weight="700">RECEIVE</text>
+  <path d="M166 421 V444" stroke="#6de2e1" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="92" y="454" width="148" height="48" rx="12" fill="#292451" stroke="#9586f4" stroke-width="1.3"/>
+  <text x="166" y="484" text-anchor="middle" class="sans body" font-size="16" font-weight="700">COMPUTE</text>
+  <path d="M166 503 V526" stroke="#6de2e1" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="92" y="536" width="148" height="48" rx="12" fill="#4a3024" stroke="#e8a05e" stroke-width="1.3"/>
+  <text x="166" y="566" text-anchor="middle" class="sans body" font-size="16" font-weight="700">SEND</text>
+  <path d="M166 585 V608" stroke="#6de2e1" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="92" y="618" width="148" height="43" rx="12" fill="#1b2f47" stroke="#48627c"/>
+  <text x="166" y="645" text-anchor="middle" class="sans body" font-size="15">Stage j+1</text>
+
+  <!-- Backward flow -->
+  <rect x="284" y="291" width="158" height="43" rx="12" fill="#1b2f47" stroke="#48627c"/>
+  <text x="363" y="318" text-anchor="middle" class="sans body" font-size="15">Stage j+1</text>
+  <path d="M363 335 V362" stroke="#c0b1ff" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <text x="291" y="355" class="sans dim" font-size="11">activation gradient</text>
+  <rect x="284" y="372" width="158" height="48" rx="12" fill="#153942" stroke="#42ccd3" stroke-width="1.3"/>
+  <text x="363" y="402" text-anchor="middle" class="sans body" font-size="16" font-weight="700">RECEIVE</text>
+  <path d="M363 421 V444" stroke="#c0b1ff" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="284" y="454" width="158" height="48" rx="12" fill="#292451" stroke="#9586f4" stroke-width="1.3"/>
+  <text x="363" y="484" text-anchor="middle" class="sans body" font-size="14" font-weight="700">BACKWARD COMPUTE</text>
+  <path d="M363 503 V526" stroke="#c0b1ff" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="284" y="536" width="158" height="48" rx="12" fill="#4a3024" stroke="#e8a05e" stroke-width="1.3"/>
+  <text x="363" y="566" text-anchor="middle" class="sans body" font-size="16" font-weight="700">SEND</text>
+  <path d="M363 585 V608" stroke="#c0b1ff" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="284" y="618" width="158" height="43" rx="12" fill="#1b2f47" stroke="#48627c"/>
+  <text x="363" y="645" text-anchor="middle" class="sans body" font-size="15">Stage j−1</text>
+
+  <!-- Right: CUDA stream timeline -->
+  <rect x="500" y="205" width="1036" height="512" rx="24" fill="url(#panel)" stroke="#29425f" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="530" y="242" class="sans smallcaps" font-size="14" fill="#a9b9ce">THREE CUDA STREAMS • PIPELINE VIEW</text>
+  <text x="530" y="264" class="sans muted" font-size="15">Same stage j, with multiple micro-batches in flight</text>
+  <circle cx="1410" cy="238" r="6" fill="#56d8db"/>
+  <text x="1425" y="243" class="sans muted" font-size="13">overlap</text>
+
+  <text x="724" y="286" class="sans dim" font-size="12">time →</text>
+  <line x1="785" y1="291" x2="1473" y2="291" stroke="#55708d" stroke-width="1"/>
+  <g class="sans dim" font-size="11">
+    <text x="785" y="282">t0</text><text x="899" y="282">t1</text><text x="1013" y="282">t2</text><text x="1127" y="282">t3</text><text x="1241" y="282">t4</text><text x="1355" y="282">t5</text><text x="1460" y="282">t6</text>
+  </g>
+  <g stroke="#29445f" stroke-width="1" stroke-dasharray="3 7">
+    <line x1="785" y1="296" x2="785" y2="575"/><line x1="899" y1="296" x2="899" y2="575"/><line x1="1013" y1="296" x2="1013" y2="575"/><line x1="1127" y1="296" x2="1127" y2="575"/><line x1="1241" y1="296" x2="1241" y2="575"/><line x1="1355" y1="296" x2="1355" y2="575"/><line x1="1469" y1="296" x2="1469" y2="575"/>
+  </g>
+
+  <rect x="530" y="303" width="218" height="70" rx="14" fill="#11283c" stroke="#244863"/>
+  <rect x="530" y="303" width="6" height="70" rx="3" fill="#4fd7da"/>
+  <text x="552" y="329" class="sans body" font-size="15" font-weight="700">CUDA Stream 1</text>
+  <text x="552" y="351" class="sans muted" font-size="14">Receive</text>
+  <text x="552" y="367" class="sans dim" font-size="11">activations / gradients</text>
+  <rect x="785" y="303" width="688" height="70" rx="14" fill="url(#timeline)" stroke="#244863"/>
+  <rect x="805" y="319" width="105" height="38" rx="10" fill="url(#cyanBlock)"/>
+  <rect x="921" y="319" width="105" height="38" rx="10" fill="url(#cyanBlock)"/>
+  <rect x="1037" y="319" width="105" height="38" rx="10" fill="url(#cyanBlock)"/>
+  <text x="857" y="343" text-anchor="middle" class="sans" font-size="13" fill="#08212b" font-weight="800">MB 2</text>
+  <text x="973" y="343" text-anchor="middle" class="sans" font-size="13" fill="#08212b" font-weight="800">MB 3</text>
+  <text x="1089" y="343" text-anchor="middle" class="sans" font-size="13" fill="#08212b" font-weight="800">MB 4</text>
+
+  <rect x="530" y="389" width="218" height="70" rx="14" fill="#11283c" stroke="#244863"/>
+  <rect x="530" y="389" width="6" height="70" rx="3" fill="#a48df8"/>
+  <text x="552" y="415" class="sans body" font-size="15" font-weight="700">CUDA Stream 2</text>
+  <text x="552" y="437" class="sans muted" font-size="14">Compute</text>
+  <text x="552" y="453" class="sans dim" font-size="11">forward / backward</text>
+  <rect x="785" y="389" width="688" height="70" rx="14" fill="url(#timeline)" stroke="#244863"/>
+  <rect x="863" y="405" width="105" height="38" rx="10" fill="url(#purpleBlock)"/>
+  <rect x="979" y="405" width="105" height="38" rx="10" fill="url(#purpleBlock)"/>
+  <rect x="1095" y="405" width="105" height="38" rx="10" fill="url(#purpleBlock)"/>
+  <rect x="1211" y="405" width="105" height="38" rx="10" fill="url(#purpleBlock)"/>
+  <text x="915" y="429" text-anchor="middle" class="sans" font-size="13" fill="#17152c" font-weight="800">MB 1</text>
+  <text x="1031" y="429" text-anchor="middle" class="sans" font-size="13" fill="#17152c" font-weight="800">MB 2</text>
+  <text x="1147" y="429" text-anchor="middle" class="sans" font-size="13" fill="#17152c" font-weight="800">MB 3</text>
+  <text x="1263" y="429" text-anchor="middle" class="sans" font-size="13" fill="#17152c" font-weight="800">MB 4</text>
+
+  <rect x="530" y="475" width="218" height="70" rx="14" fill="#11283c" stroke="#244863"/>
+  <rect x="530" y="475" width="6" height="70" rx="3" fill="#f1a864"/>
+  <text x="552" y="501" class="sans body" font-size="15" font-weight="700">CUDA Stream 3</text>
+  <text x="552" y="523" class="sans muted" font-size="14">Send</text>
+  <text x="552" y="539" class="sans dim" font-size="11">activations / gradients</text>
+  <rect x="785" y="475" width="688" height="70" rx="14" fill="url(#timeline)" stroke="#244863"/>
+  <rect x="921" y="491" width="105" height="38" rx="10" fill="url(#orangeBlock)"/>
+  <rect x="1037" y="491" width="105" height="38" rx="10" fill="url(#orangeBlock)"/>
+  <rect x="1153" y="491" width="105" height="38" rx="10" fill="url(#orangeBlock)"/>
+  <rect x="1269" y="491" width="105" height="38" rx="10" fill="url(#orangeBlock)"/>
+  <text x="973" y="515" text-anchor="middle" class="sans" font-size="12" fill="#2c1c12" font-weight="800">prev. MB</text>
+  <text x="1089" y="515" text-anchor="middle" class="sans" font-size="13" fill="#2c1c12" font-weight="800">MB 1</text>
+  <text x="1205" y="515" text-anchor="middle" class="sans" font-size="13" fill="#2c1c12" font-weight="800">MB 2</text>
+  <text x="1321" y="515" text-anchor="middle" class="sans" font-size="13" fill="#2c1c12" font-weight="800">MB 3</text>
+
+  <!-- Before/after comparison -->
+  <line x1="530" y1="574" x2="1473" y2="574" stroke="#2b4761"/>
+  <text x="530" y="600" class="sans smallcaps" font-size="12" fill="#a9b9ce">WITHOUT OVERLAP</text>
+  <rect x="530" y="612" width="92" height="30" rx="8" fill="#276b77"/>
+  <rect x="622" y="612" width="103" height="30" rx="8" fill="#5a4da2"/>
+  <rect x="725" y="612" width="80" height="30" rx="8" fill="#9a6038"/>
+  <text x="576" y="632" text-anchor="middle" class="sans" font-size="11" fill="#e9fbfc">receive</text>
+  <text x="673" y="632" text-anchor="middle" class="sans" font-size="11" fill="#f2efff">compute</text>
+  <text x="765" y="632" text-anchor="middle" class="sans" font-size="11" fill="#fff2e9">send</text>
+  <text x="530" y="660" class="sans mono muted" font-size="14">T_receive + T_compute + T_send</text>
+
+  <text x="938" y="600" class="sans smallcaps" font-size="12" fill="#a9b9ce">AFTER • OVERLAP</text>
+  <rect x="938" y="612" width="320" height="30" rx="8" fill="#276b77" opacity="0.88"/>
+  <rect x="1016" y="612" width="212" height="30" rx="8" fill="#5a4da2" opacity="0.85"/>
+  <rect x="1138" y="612" width="240" height="30" rx="8" fill="#9a6038" opacity="0.85"/>
+  <text x="1160" y="631" text-anchor="middle" class="sans" font-size="11" fill="#eef4fb" font-weight="700">receive + compute + send overlap</text>
+  <text x="938" y="660" class="sans muted" font-size="13">Effective time can approach the dominant communication time</text>
+  <text x="938" y="678" class="sans dim" font-size="12">when sufficient overlap is possible.</text>
+
+  <rect x="530" y="687" width="307" height="24" rx="12" fill="#4b3520" stroke="#a86f3e"/>
+  <text x="683" y="704" text-anchor="middle" class="sans" font-size="11" fill="#ffd09b" font-weight="700">DECENTRALIZED SCENARIO → COMMUNICATION-BOUND</text>
+  <text x="860" y="704" class="sans muted" font-size="13">GPU computation can often be hidden during long communication periods.</text>
+
+  <!-- Bottom takeaway -->
+  <rect x="64" y="750" width="1472" height="98" rx="22" fill="#10283b" stroke="#2b5d6b" stroke-width="1.2"/>
+  <circle cx="102" cy="799" r="19" fill="#1d5a66" stroke="#61dfe0" stroke-width="1.2"/>
+  <path d="M94 800 L100 806 L111 792" fill="none" stroke="#b5ffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="138" y="782" class="sans smallcaps" font-size="12" fill="#70dfe2">KEY TAKEAWAY</text>
+  <text x="138" y="811" class="sans title" font-size="21">The scheduler improves placement, while the runtime further reduces exposed latency</text>
+  <text x="138" y="835" class="sans body" font-size="19">by overlapping communication with computation.</text>
+  <text x="1280" y="784" text-anchor="middle" class="sans dim" font-size="11">PAPER SYSTEM OPTIMIZATION</text>
+  <text x="1280" y="808" text-anchor="middle" class="sans" font-size="14" fill="#86dfe2">receive  •  compute  •  send</text>
+  <text x="1280" y="831" text-anchor="middle" class="sans muted" font-size="13">three streams, one stage</text>
+</svg>

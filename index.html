@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11161d">
+  <title>Decentralized Foundation Model Scheduling · Master Presentation</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: oklch(0.15 0.018 254);
+      --chrome: oklch(0.19 0.02 254);
+      --chrome-raised: oklch(0.23 0.023 254);
+      --chrome-line: oklch(0.36 0.03 254);
+      --ink: oklch(0.94 0.016 254);
+      --muted: oklch(0.69 0.026 254);
+      --quiet: oklch(0.52 0.025 254);
+      --accent: oklch(0.82 0.13 184);
+      --accent-strong: oklch(0.72 0.14 184);
+      --accent-soft: oklch(0.30 0.06 184);
+      --danger: oklch(0.76 0.12 35);
+      --shadow: 0 20px 60px rgb(0 0 0 / 0.30);
+      --ease: cubic-bezier(.16, 1, .3, 1);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--bg); }
+    body { display: grid; place-items: center; color: var(--ink); }
+    button, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      width: min(100vw, 177.7778vh);
+      height: min(100vh, 56.25vw);
+      position: relative;
+      overflow: hidden;
+      background: var(--chrome);
+    }
+
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .deck::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background: var(--bg);
+    }
+
+    .deck::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 44%;
+      height: 54%;
+      right: -14%;
+      top: 12%;
+      border: 1px solid oklch(0.42 0.04 184 / .18);
+      border-radius: 50%;
+      transform: rotate(-16deg);
+      pointer-events: none;
+    }
+
+    .topbar {
+      flex: 0 0 auto;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 24px 12px;
+      border-bottom: 1px solid oklch(0.32 0.025 254 / .82);
+      background: oklch(0.18 0.02 254 / .92);
+    }
+
+    .topbar-left, .topbar-right, .title-stack, .chrome-actions {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar-left { min-width: 0; gap: 16px; }
+    .topbar-right { flex: 0 0 auto; gap: 12px; }
+    .title-stack { min-width: 0; flex-direction: column; align-items: flex-start; gap: 3px; }
+    .deck-kicker {
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    .slide-title {
+      max-width: 65vw;
+      overflow: hidden;
+      color: var(--ink);
+      font-size: clamp(15px, 1.25vw, 21px);
+      font-weight: 600;
+      line-height: 1.18;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chrome-actions { gap: 8px; transition: opacity 220ms ease, transform 220ms ease; }
+    .chrome-control {
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--chrome-line);
+      border-radius: 8px;
+      padding: 6px 10px;
+      background: var(--chrome-raised);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+    .chrome-control:hover { border-color: var(--accent-strong); background: var(--accent-soft); color: var(--ink); }
+    .menu-control { min-width: 35px; padding-inline: 8px; }
+    .menu-glyph { display: inline-grid; gap: 3px; }
+    .menu-glyph i { display: block; width: 13px; height: 1px; background: currentColor; }
+    .progress-count {
+      min-width: 68px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-align: right;
+    }
+
+    .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 14px 24px 8px;
+    }
+
+    .visual-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .visual-shell {
+      position: relative;
+      flex: 0 0 auto;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border: 1px solid oklch(0.42 0.03 254 / .72);
+      border-radius: 12px;
+      background: oklch(0.13 0.015 254);
+      box-shadow: var(--shadow);
+    }
+
+    .visual-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #f7f9fc;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 170ms ease;
+    }
+    .visual-frame.active { opacity: 1; pointer-events: auto; }
+
+    .stage-caption {
+      min-height: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--quiet);
+      font-size: 10px;
+      letter-spacing: .08em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    .step-readout { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .key-hint { text-align: right; }
+
+    .footer {
+      flex: 0 0 auto;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 24px 13px;
+      color: var(--quiet);
+      font-size: 11px;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .footer-status { min-width: 200px; }
+    .progress-line {
+      flex: 1 1 auto;
+      height: 2px;
+      overflow: hidden;
+      background: oklch(0.28 0.024 254);
+    }
+    .progress-line span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform: scaleX(.076923);
+      transform-origin: left center;
+      transition: transform 300ms var(--ease);
+    }
+    .footer-shortcuts { white-space: nowrap; }
+
+    .deck.controls-hidden .chrome-actions,
+    .deck.controls-hidden .footer {
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+    }
+    .deck.controls-hidden .topbar { border-bottom-color: transparent; }
+
+    .scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: oklch(0.08 0.02 254 / .72);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+    .deck.drawer-open .scrim, .deck.notes-open .scrim { opacity: 1; pointer-events: auto; }
+
+    .drawer, .notes-panel {
+      position: absolute;
+      top: 78px;
+      bottom: 12px;
+      z-index: 20;
+      overflow: auto;
+      border: 1px solid var(--chrome-line);
+      background: oklch(0.19 0.022 254 / .98);
+      box-shadow: var(--shadow);
+      transition: transform 240ms var(--ease), opacity 180ms ease;
+    }
+    .drawer {
+      left: 12px;
+      width: min(350px, 36%);
+      transform: translateX(calc(-100% - 18px));
+      opacity: 0;
+    }
+    .notes-panel {
+      right: 12px;
+      width: min(390px, 38%);
+      transform: translateX(calc(100% + 18px));
+      opacity: 0;
+    }
+    .deck.drawer-open .drawer, .deck.notes-open .notes-panel { transform: translateX(0); opacity: 1; }
+    .drawer-inner, .notes-inner { padding: 20px; }
+    .panel-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .panel-heading h2 { margin: 0; color: var(--ink); font-size: 17px; font-weight: 600; }
+    .panel-heading span { color: var(--quiet); font-size: 11px; }
+    .toc-list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+    .toc-item {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .toc-item:hover { border-color: var(--chrome-line); background: oklch(0.24 0.025 254); color: var(--ink); }
+    .toc-item.active { border-color: oklch(0.52 0.08 184 / .72); background: oklch(0.25 0.05 184 / .32); color: var(--ink); }
+    .toc-number { color: var(--accent); font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .toc-title { font-size: 13px; line-height: 1.25; }
+
+    .notes-panel { color: var(--muted); }
+    .notes-help { margin: -7px 0 18px; color: var(--quiet); font-size: 11px; line-height: 1.45; }
+    .notes-slide-title { margin-bottom: 16px; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.35; }
+    .note-field { display: grid; gap: 7px; margin-bottom: 15px; }
+    .note-field label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .note-field textarea {
+      width: 100%;
+      min-height: 72px;
+      resize: vertical;
+      border: 1px solid var(--chrome-line);
+      border-radius: 7px;
+      padding: 9px 10px;
+      background: oklch(0.14 0.018 254);
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .notes-saved { color: var(--accent); font-size: 10px; opacity: 0; transition: opacity 150ms ease; }
+    .notes-saved.visible { opacity: 1; }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 35px;
+      z-index: 50;
+      max-width: 80%;
+      transform: translate(-50%, 14px);
+      border: 1px solid var(--chrome-line);
+      border-radius: 7px;
+      padding: 9px 12px;
+      background: oklch(0.20 0.024 254 / .98);
+      color: var(--ink);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms var(--ease);
+    }
+    .toast.visible { transform: translate(-50%, 0); opacity: 1; }
+
+    .overview {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      padding: 28px 30px;
+      overflow: auto;
+      background: oklch(0.12 0.02 254 / .985);
+    }
+    .deck.overview-open .overview { display: flex; }
+    .overview-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+    .overview-head h1 { margin: 0; color: var(--ink); font-size: clamp(22px, 2.3vw, 36px); font-weight: 600; letter-spacing: -.02em; }
+    .overview-head p { max-width: 44ch; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; text-align: right; }
+    .overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .overview-card {
+      display: grid;
+      gap: 9px;
+      border: 1px solid var(--chrome-line);
+      border-radius: 9px;
+      padding: 8px;
+      background: oklch(0.18 0.02 254);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+    }
+    .overview-card:hover, .overview-card.active { border-color: var(--accent-strong); background: oklch(0.23 0.04 184 / .35); transform: translateY(-2px); }
+    .overview-thumb { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #0a1020; }
+    .overview-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .overview-card-label { display: flex; gap: 8px; align-items: baseline; padding: 0 2px 2px; }
+    .overview-card-label strong { color: var(--accent); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .overview-card-label span { overflow: hidden; color: var(--muted); font-size: 12px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+
+    @media (max-width: 900px) {
+      .topbar { padding-inline: 16px; }
+      .stage { padding-inline: 16px; }
+      .footer { padding-inline: 16px; }
+      .footer-status { display: none; }
+      .overview { padding: 20px; }
+      .overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .topbar { min-height: 58px; padding-block: 10px; }
+      .deck-kicker { font-size: 8px; }
+      .slide-title { max-width: 56vw; font-size: 13px; }
+      .chrome-control span:last-child { display: none; }
+      .stage { gap: 5px; padding: 9px 10px 5px; }
+      .visual-shell { border-radius: 8px; }
+      .stage-caption { font-size: 8px; }
+      .footer { min-height: 24px; padding: 0 10px 8px; }
+      .footer-shortcuts { display: none; }
+      .drawer, .notes-panel { top: 65px; width: calc(100% - 24px); }
+      .overview { padding: 16px; }
+      .overview-head { align-items: start; flex-direction: column; }
+      .overview-head p { text-align: left; }
+      .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    }
+
+    /* Presentation refinement: the diagrams carry the visual weight; chrome stays quiet. */
+    :root {
+      --bg: oklch(0.14 0.008 90);
+      --chrome: oklch(0.16 0.009 90);
+      --chrome-raised: oklch(0.21 0.011 90);
+      --chrome-line: oklch(0.34 0.012 90);
+      --ink: oklch(0.94 0.012 90);
+      --muted: oklch(0.72 0.014 90);
+      --quiet: oklch(0.58 0.012 90);
+      --accent: oklch(0.82 0.09 80);
+      --accent-strong: oklch(0.72 0.09 80);
+      --accent-soft: oklch(0.25 0.035 80);
+      --shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+      font-family: "Aptos", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    .deck::after { display: none; }
+    .topbar {
+      min-height: 56px;
+      padding: 10px 28px;
+      border-bottom-color: oklch(0.29 0.01 90 / .9);
+      background: transparent;
+    }
+    .topbar-left { gap: 14px; }
+    .topbar-right { gap: 18px; }
+    .deck-kicker { letter-spacing: .11em; }
+    .chrome-actions { gap: 16px; }
+    .chrome-control {
+      min-height: 24px;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      border-radius: 0;
+      padding: 3px 0;
+      background: transparent;
+      font-weight: 500;
+    }
+    .chrome-control:hover { border-bottom-color: var(--accent-strong); background: transparent; }
+    .menu-control { min-width: 0; padding-inline: 0; }
+    .menu-glyph { display: none; }
+    .progress-count { min-width: 60px; font-size: 14px; letter-spacing: .04em; }
+    .stage { gap: 8px; padding: 16px 28px 7px; }
+    .visual-shell {
+      border: 1px solid oklch(0.36 0.012 90 / .9);
+      border-radius: 3px;
+      background: oklch(0.11 0.006 90);
+      box-shadow: none;
+    }
+    .stage-caption {
+      min-height: 22px;
+      color: var(--quiet);
+      font-size: 11px;
+      letter-spacing: .015em;
+      line-height: 1.2;
+      text-transform: none;
+    }
+    .footer {
+      min-height: 30px;
+      padding: 0 28px 12px;
+      font-size: 10px;
+    }
+    .footer-status { min-width: 190px; }
+    .progress-line { height: 1px; background: oklch(0.29 0.01 90); }
+    .scrim { background: oklch(0.07 0.008 90 / .78); }
+    .drawer, .notes-panel {
+      top: 56px;
+      bottom: 0;
+      border-radius: 0;
+      background: oklch(0.17 0.009 90 / .99);
+      box-shadow: none;
+    }
+    .drawer { left: 0; width: min(330px, 35%); }
+    .notes-panel { right: 0; width: min(380px, 38%); }
+    .drawer-inner, .notes-inner { padding: 22px 24px; }
+    .panel-heading h2 { font-size: 16px; }
+    .toc-list { gap: 0; }
+    .toc-item {
+      border: 0;
+      border-bottom: 1px solid oklch(0.30 0.01 90);
+      border-radius: 0;
+      padding: 11px 2px;
+    }
+    .toc-item:hover { border-color: var(--chrome-line); background: oklch(0.21 0.012 90); }
+    .toc-item.active { border-color: var(--accent-strong); background: var(--accent-soft); }
+    .note-field textarea { border-radius: 2px; background: oklch(0.12 0.008 90); }
+    .toast { bottom: 30px; background: oklch(0.18 0.01 90 / .99); }
+    .overview {
+      gap: 16px;
+      padding: 24px 32px;
+      background: oklch(0.13 0.008 90 / .99);
+    }
+    .overview-head { border-bottom: 1px solid oklch(0.30 0.01 90); padding-bottom: 14px; }
+    .slide-title, .overview-head h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+    }
+    .overview-head h1 { font-size: clamp(22px, 2.3vw, 32px); }
+    .overview-card {
+      gap: 8px;
+      border: 1px solid oklch(0.34 0.012 90);
+      border-radius: 3px;
+      padding: 6px;
+      background: oklch(0.16 0.009 90);
+      transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+    }
+    .overview-card:hover, .overview-card.active { border-color: var(--accent-strong); background: oklch(0.20 0.018 90); transform: none; }
+    .overview-card-label span { line-height: 1.3; white-space: normal; }
+
+    @media (max-width: 640px) {
+      .topbar { min-height: 58px; padding-block: 10px; }
+      .stage { padding-inline: 10px; }
+      .footer { padding-inline: 10px; }
+      .drawer, .notes-panel { top: 58px; width: calc(100% - 24px); }
+      .overview { padding: 16px; }
+      .menu-control span:last-child { display: inline; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="deck controls-visible" id="deck" aria-label="Master offline presentation">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="chrome-control menu-control" id="menuButton" type="button" aria-label="Open table of contents" aria-expanded="false">
+            <span>Contents</span>
+          </button>
+          <div class="title-stack">
+            <div class="deck-kicker">Decentralized foundation model scheduling</div>
+            <div class="slide-title" id="slideTitle">Tasklet + σ</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="chrome-actions" id="chromeActions">
+            <button class="chrome-control" id="notesButton" type="button" aria-label="Open presenter notes" aria-expanded="false">Notes</button>
+            <button class="chrome-control" id="fullscreenButton" type="button" aria-label="Toggle full screen">F&nbsp; Full screen</button>
+          </div>
+          <div class="progress-count" id="progressCount" aria-live="polite">01 / 13</div>
+        </div>
+      </header>
+
+      <section class="stage" aria-label="Current visualization">
+        <div class="visual-wrap" id="visualWrap">
+          <div class="visual-shell" id="visualShell"></div>
+        </div>
+        <div class="stage-caption">
+          <span class="step-readout" id="stepReadout">STEP 01 / 07</span>
+          <span class="key-hint">Right / Left: step · Shift + Arrow: jump · Esc: overview</span>
+        </div>
+      </section>
+
+      <footer class="footer" id="footerControls">
+          <span class="footer-status" id="footerStatus">Arrow keys step through this visual's sequence.</span>
+        <div class="progress-line" aria-hidden="true"><span id="progressLine"></span></div>
+        <span class="footer-shortcuts">PgUp / PgDn · F: full screen · mouse: reveal controls</span>
+      </footer>
+
+      <div class="scrim" id="scrim"></div>
+
+      <aside class="drawer" id="drawer" aria-label="Table of contents" aria-hidden="true">
+        <div class="drawer-inner">
+          <div class="panel-heading"><h2>Visual index</h2><span>13 visuals</span></div>
+          <ol class="toc-list" id="tocList"></ol>
+        </div>
+      </aside>
+
+      <aside class="notes-panel" id="notesPanel" aria-label="Presenter notes" aria-hidden="true">
+        <div class="notes-inner">
+          <div class="panel-heading"><h2>Presenter notes</h2><span id="notesCounter">01 / 13</span></div>
+          <p class="notes-help">Notes are saved locally in this browser. They never leave this folder.</p>
+          <div class="notes-slide-title" id="notesSlideTitle">Tasklet + σ</div>
+          <div class="note-field">
+            <label for="noteSay">What to say</label>
+            <textarea id="noteSay" data-note="say" placeholder="A concise explanation for this visual…"></textarea>
+          </div>
+          <div class="note-field">
+            <label for="noteFormula">Important formula</label>
+            <textarea id="noteFormula" data-note="formula" placeholder="Formula, definition, or notation to emphasize…"></textarea>
+          </div>
+          <div class="note-field">
+            <label for="noteQuestion">Likely question from professor</label>
+            <textarea id="noteQuestion" data-note="question" placeholder="Question to prepare for, plus a short answer…"></textarea>
+          </div>
+          <span class="notes-saved" id="notesSaved">Saved locally</span>
+        </div>
+      </aside>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <section class="overview" id="overview" aria-label="Overview grid" aria-hidden="true">
+        <div class="overview-head">
+          <div>
+            <div class="deck-kicker">Master presentation</div>
+            <h1>Overview</h1>
+          </div>
+          <p>Esc returns to the presentation. Select a visual to resume its current animation step.</p>
+        </div>
+        <div class="overview-grid" id="overviewGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const slides = [
+        { title: "Tasklet + σ", src: "01_tasklet_and_sigma.html", thumb: "01_tasklet_and_sigma.png", steps: 7 },
+        { title: "C_j", src: "02_data_parallel_group_Cj.html", thumb: "02_data_parallel_group_Cj.png", steps: 7 },
+        { title: "P_i", src: "03_pipeline_group_Pi.html", thumb: "03_pipeline_group_Pi.png", steps: 7 },
+        { title: "Optimization objective", src: "04_optimization_goal_animated.html", thumb: "04_optimization_goal.svg", steps: 6 },
+        { title: "COMM-COST decomposition", src: "05_communication_cost_decomposition_animated.html", thumb: "05_communication_cost_decomposition.svg", steps: 6 },
+        { title: "Data-parallel communication", src: "06_data_parallel_communication_animated.html", thumb: "06_data_parallel_communication.svg", steps: 8 },
+        { title: "Pipeline-parallel communication", src: "07_pipeline_parallel_communication_animated.html", thumb: "07_pipeline_parallel_communication.svg", steps: 7 },
+        { title: "Partition → coarsening → open-loop TSP", src: "08_partition_coarsen_tsp_animated.html", thumb: "08_partition_coarsen_tsp.svg", steps: 10 },
+        { title: "Hybrid Genetic Algorithm", src: "09_hybrid_genetic_algorithm.html", thumb: "09_hybrid_genetic_algorithm.svg", steps: 7 },
+        { title: "Kernighan–Lin", src: "10_kernighan_lin.html", thumb: "10_kernighan_lin.svg", steps: 10 },
+        { title: "Improved local search", src: "11_improved_local_search.html", thumb: "11_improved_local_search.svg", steps: 9 },
+        { title: "CUDA overlap", src: "12_cuda_overlap.html", thumb: "12_cuda_overlap.svg", steps: 6 },
+        { title: "Evaluation", src: "13_evaluation_summary.html", thumb: "13_evaluation_summary.svg", steps: 6 }
+      ];
+
+      const deck = document.getElementById("deck");
+      const shell = document.getElementById("visualShell");
+      const visualWrap = document.getElementById("visualWrap");
+      const slideTitle = document.getElementById("slideTitle");
+      const progressCount = document.getElementById("progressCount");
+      const progressLine = document.getElementById("progressLine");
+      const stepReadout = document.getElementById("stepReadout");
+      const footerStatus = document.getElementById("footerStatus");
+      const drawer = document.getElementById("drawer");
+      const notesPanel = document.getElementById("notesPanel");
+      const notesSlideTitle = document.getElementById("notesSlideTitle");
+      const notesCounter = document.getElementById("notesCounter");
+      const overview = document.getElementById("overview");
+      const toast = document.getElementById("toast");
+      const noteInputs = Array.from(document.querySelectorAll("[data-note]"));
+      const frames = [];
+      let current = 0;
+      let idleTimer = null;
+      let toastTimer = null;
+      let raf = null;
+
+      function pad(value) { return String(value).padStart(2, "0"); }
+      function currentSlide() { return slides[current]; }
+
+      function createFrames() {
+        slides.forEach((slide, index) => {
+          const frame = document.createElement("iframe");
+          frame.className = "visual-frame";
+          frame.title = slide.title;
+          frame.dataset.index = String(index);
+          frame.loading = "eager";
+          frame.src = `assets/${slide.src}`;
+          frame.setAttribute("tabindex", "0");
+          frame.addEventListener("load", () => {
+            installFrameBridge(frame, index);
+            updateReadout();
+          });
+          shell.appendChild(frame);
+          frames.push(frame);
+        });
+      }
+
+      function fitVisual() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const width = visualWrap.clientWidth;
+          const height = visualWrap.clientHeight;
+          if (!width || !height) return;
+          const fittedWidth = Math.min(width, height * 16 / 9);
+          const fittedHeight = fittedWidth * 9 / 16;
+          shell.style.width = `${Math.floor(fittedWidth)}px`;
+          shell.style.height = `${Math.floor(fittedHeight)}px`;
+        });
+      }
+
+      function parseChildProgress(doc, fallback) {
+        try {
+          const text = doc.body ? doc.body.textContent : "";
+          const match = text.match(/\bStep\s+(\d+)\s*\/\s*(\d+)\b/i);
+          if (match) return { current: Number(match[1]), max: Number(match[2]) };
+        } catch (_) { /* Cross-origin or not ready: use the known source contract. */ }
+        return { current: 1, max: fallback };
+      }
+
+      function readFrameProgress(index = current) {
+        const frame = frames[index];
+        if (!frame) return { current: 1, max: slides[index].steps };
+        try { return parseChildProgress(frame.contentDocument, slides[index].steps); }
+        catch (_) { return { current: 1, max: slides[index].steps }; }
+      }
+
+      function updateReadout() {
+        const state = readFrameProgress();
+        stepReadout.textContent = `Step ${pad(state.current)} / ${pad(state.max)}`;
+        footerStatus.textContent = state.current >= state.max
+          ? "Final animation step — Right Arrow advances to the next visual."
+          : "Right Arrow continues this visual's internal animation sequence.";
+      }
+
+      function findChildButton(doc, direction) {
+        const ids = direction > 0
+          ? ["#next", "#next09", "#next12", "#next13", '[data-action="next"]']
+          : ["#prev", "#previous", "#prev12", "#prev13", '[data-action="previous"]'];
+        for (const selector of ids) {
+          const element = doc.querySelector(selector);
+          if (element) return element;
+        }
+        const wanted = direction > 0 ? /^next$/i : /^(previous|prev)$/i;
+        return Array.from(doc.querySelectorAll("button")).find((button) => wanted.test(button.textContent.trim()));
+      }
+
+      function clickChildStep(direction) {
+        const frame = frames[current];
+        try {
+          const doc = frame && frame.contentDocument;
+          const button = doc && findChildButton(doc, direction);
+          if (button) {
+            button.click();
+            window.setTimeout(updateReadout, 20);
+            return true;
+          }
+          if (doc) doc.dispatchEvent(new KeyboardEvent("keydown", { key: direction > 0 ? "ArrowRight" : "ArrowLeft", bubbles: true }));
+        } catch (_) { /* The iframe's own listener remains the fallback. */ }
+        return false;
+      }
+
+      function pauseChild(index) {
+        const frame = frames[index];
+        try {
+          const doc = frame.contentDocument;
+          const pause = Array.from(doc.querySelectorAll("button")).find((button) => /^pause$/i.test(button.textContent.trim()));
+          if (pause) pause.click();
+        } catch (_) { /* no-op */ }
+      }
+
+      function goTo(index, options = {}) {
+        const nextIndex = Math.max(0, Math.min(slides.length - 1, index));
+        if (nextIndex === current && !options.force) {
+          showToast(nextIndex === 0 ? "You are at the first visual." : "You are at the final visual.");
+          return;
+        }
+        pauseChild(current);
+        current = nextIndex;
+        frames.forEach((frame, frameIndex) => {
+          const active = frameIndex === current;
+          frame.classList.toggle("active", active);
+          frame.setAttribute("aria-hidden", String(!active));
+          frame.tabIndex = active ? 0 : -1;
+        });
+        slideTitle.textContent = currentSlide().title;
+        progressCount.textContent = `${pad(current + 1)} / ${slides.length}`;
+        progressLine.style.transform = `scaleX(${(current + 1) / slides.length})`;
+        renderToc();
+        renderOverview();
+        loadNotes();
+        updateReadout();
+        fitVisual();
+        window.setTimeout(() => {
+          try { frames[current].focus({ preventScroll: true }); } catch (_) { frames[current].focus(); }
+        }, 30);
+      }
+
+      function move(direction, forceSlide = false) {
+        const state = readFrameProgress();
+        const atBoundary = direction > 0 ? state.current >= state.max : state.current <= 1;
+        if (forceSlide || atBoundary) {
+          goTo(current + direction);
+        } else {
+          clickChildStep(direction);
+        }
+        revealControls();
+      }
+
+      function handleKey(event) {
+        if (event.target && event.target.closest && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
+        const key = event.key;
+        if (key === "Escape") {
+          event.preventDefault();
+          toggleOverview();
+          return;
+        }
+        if (key.toLowerCase() === "f") {
+          event.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+        const direction = key === "ArrowRight" || key === "PageDown" ? 1 : key === "ArrowLeft" || key === "PageUp" ? -1 : 0;
+        if (!direction) return;
+        event.preventDefault();
+        move(direction, event.shiftKey);
+      }
+
+      function installFrameBridge(frame, index) {
+        try {
+          const doc = frame.contentDocument;
+          const childWindow = frame.contentWindow;
+          if (!doc || !doc.documentElement || doc.documentElement.dataset.masterBridge === "1") return;
+          doc.documentElement.dataset.masterBridge = "1";
+
+          const style = doc.createElement("style");
+          style.textContent = `
+            [role="toolbar"], .toolbar, .controls, .controlbar { display: none !important; }
+            html, body { overflow: hidden !important; }
+            body { margin: 0 !important; padding: 0 !important; }
+          `;
+          (doc.head || doc.documentElement).appendChild(style);
+
+          let lastReveal = 0;
+          doc.addEventListener("pointermove", () => {
+            const now = Date.now();
+            if (now - lastReveal > 250) {
+              lastReveal = now;
+              childWindow.parent.postMessage({ source: "master-presentation", type: "reveal" }, "*");
+            }
+          }, { passive: true });
+
+          doc.addEventListener("keydown", (event) => {
+            if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+            const key = event.key;
+            if (key === "Escape") {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              childWindow.parent.postMessage({ source: "master-presentation", type: "overview" }, "*");
+              return;
+            }
+            if (key.toLowerCase() === "f") {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              childWindow.parent.postMessage({ source: "master-presentation", type: "fullscreen" }, "*");
+              return;
+            }
+            const direction = key === "ArrowRight" || key === "PageDown" ? 1 : key === "ArrowLeft" || key === "PageUp" ? -1 : 0;
+            if (!direction) return;
+            const progress = parseChildProgress(doc, slides[index].steps);
+            const boundary = direction > 0 ? progress.current >= progress.max : progress.current <= 1;
+            if (event.shiftKey || boundary) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              childWindow.parent.postMessage({ source: "master-presentation", type: "move", direction, force: event.shiftKey }, "*");
+            } else if (key === "PageDown" || key === "PageUp") {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              const button = findChildButton(doc, direction);
+              if (button) button.click();
+              window.setTimeout(updateReadout, 20);
+            }
+          }, true);
+        } catch (_) { /* Browser file security can deny frame inspection; the visual still renders. */ }
+      }
+
+      function renderToc() {
+        const list = document.getElementById("tocList");
+        list.innerHTML = slides.map((slide, index) => `
+          <li><button class="toc-item${index === current ? " active" : ""}" type="button" data-slide="${index}">
+            <strong class="toc-number">${pad(index + 1)}</strong><span class="toc-title">${slide.title}</span>
+          </button></li>
+        `).join("");
+        list.querySelectorAll("[data-slide]").forEach((button) => button.addEventListener("click", () => {
+          goTo(Number(button.dataset.slide));
+          closePanels();
+        }));
+      }
+
+      function renderOverview() {
+        const grid = document.getElementById("overviewGrid");
+        grid.innerHTML = slides.map((slide, index) => `
+          <button class="overview-card${index === current ? " active" : ""}" type="button" data-slide="${index}">
+            <span class="overview-thumb"><img src="assets/${slide.thumb}" alt=""></span>
+            <span class="overview-card-label"><strong>${pad(index + 1)}</strong><span>${slide.title}</span></span>
+          </button>
+        `).join("");
+        grid.querySelectorAll("[data-slide]").forEach((button) => button.addEventListener("click", () => {
+          goTo(Number(button.dataset.slide));
+          closeOverview();
+        }));
+      }
+
+      function toggleOverview() { if (deck.classList.contains("overview-open")) closeOverview(); else openOverview(); }
+      function openOverview() {
+        closePanels();
+        deck.classList.add("overview-open");
+        overview.setAttribute("aria-hidden", "false");
+        revealControls();
+      }
+      function closeOverview() {
+        deck.classList.remove("overview-open");
+        overview.setAttribute("aria-hidden", "true");
+        revealControls();
+        window.setTimeout(() => frames[current] && frames[current].focus(), 30);
+      }
+
+      function toggleDrawer() {
+        const open = !deck.classList.contains("drawer-open");
+        deck.classList.toggle("drawer-open", open);
+        deck.classList.remove("notes-open");
+        drawer.setAttribute("aria-hidden", String(!open));
+        notesPanel.setAttribute("aria-hidden", "true");
+        document.getElementById("menuButton").setAttribute("aria-expanded", String(open));
+        document.getElementById("notesButton").setAttribute("aria-expanded", "false");
+        revealControls();
+      }
+
+      function toggleNotes() {
+        const open = !deck.classList.contains("notes-open");
+        deck.classList.toggle("notes-open", open);
+        deck.classList.remove("drawer-open");
+        notesPanel.setAttribute("aria-hidden", String(!open));
+        drawer.setAttribute("aria-hidden", "true");
+        document.getElementById("notesButton").setAttribute("aria-expanded", String(open));
+        document.getElementById("menuButton").setAttribute("aria-expanded", "false");
+        revealControls();
+      }
+
+      function closePanels() {
+        deck.classList.remove("drawer-open", "notes-open");
+        drawer.setAttribute("aria-hidden", "true");
+        notesPanel.setAttribute("aria-hidden", "true");
+        document.getElementById("menuButton").setAttribute("aria-expanded", "false");
+        document.getElementById("notesButton").setAttribute("aria-expanded", "false");
+      }
+
+      function noteKey(index, type) { return `master-presentation-note-${index}-${type}`; }
+      function loadNotes() {
+        notesSlideTitle.textContent = currentSlide().title;
+        notesCounter.textContent = `${pad(current + 1)} / ${slides.length}`;
+        noteInputs.forEach((input) => {
+          try { input.value = localStorage.getItem(noteKey(current, input.dataset.note)) || ""; }
+          catch (_) { input.value = ""; }
+        });
+      }
+      function saveNote(input) {
+        try { localStorage.setItem(noteKey(current, input.dataset.note), input.value); } catch (_) { /* File URLs may disable storage. */ }
+        const saved = document.getElementById("notesSaved");
+        saved.classList.add("visible");
+        window.clearTimeout(saveNote.timer);
+        saveNote.timer = window.setTimeout(() => saved.classList.remove("visible"), 900);
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+          else showToast("Full screen is unavailable here — use the browser's F11 command.");
+        } catch (_) {
+          showToast("The browser blocked full screen — use the browser's F11 command.");
+        }
+        revealControls();
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2200);
+      }
+
+      function revealControls() {
+        deck.classList.remove("controls-hidden");
+        window.clearTimeout(idleTimer);
+        idleTimer = window.setTimeout(() => {
+          if (!deck.classList.contains("drawer-open") && !deck.classList.contains("notes-open") && !deck.classList.contains("overview-open")) deck.classList.add("controls-hidden");
+        }, 1900);
+      }
+
+      document.getElementById("menuButton").addEventListener("click", toggleDrawer);
+      document.getElementById("notesButton").addEventListener("click", toggleNotes);
+      document.getElementById("fullscreenButton").addEventListener("click", toggleFullscreen);
+      document.getElementById("scrim").addEventListener("click", closePanels);
+      document.addEventListener("keydown", handleKey, true);
+      document.addEventListener("pointermove", revealControls, { passive: true });
+      window.addEventListener("message", (event) => {
+        const message = event.data;
+        if (!message || message.source !== "master-presentation") return;
+        revealControls();
+        if (message.type === "reveal") return;
+        if (message.type === "overview") { toggleOverview(); return; }
+        if (message.type === "fullscreen") { toggleFullscreen(); return; }
+        if (message.type === "move") {
+          const frame = frames[current];
+          if (frame && event.source === frame.contentWindow) move(message.direction, Boolean(message.force));
+        }
+      });
+
+      if (window.ResizeObserver) new ResizeObserver(fitVisual).observe(visualWrap);
+      window.addEventListener("resize", fitVisual);
+      noteInputs.forEach((input) => input.addEventListener("input", () => saveNote(input)));
+
+      createFrames();
+      renderToc();
+      renderOverview();
+      loadNotes();
+      goTo(0, { force: true });
+      window.setInterval(updateReadout, 300);
+      revealControls();
+    })();
+  </script>
+</body>
+</html>

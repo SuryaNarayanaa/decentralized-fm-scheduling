@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pipeline-Parallel Communication - Animated Visual 07</title>
+  <style>
+    :root { color-scheme: light; --ink:#14283d; --muted:#5a6c80; --line:#d5e0e9; --teal:#177f74; --purple:#6f4ca4; --red:#bf4b43; --gold:#d49b16; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; min-height:100%; background:#eef3f6; color:var(--ink); font-family:Arial, Helvetica, sans-serif; }
+    body { display:flex; justify-content:center; padding:18px; }
+    .presenter { width:min(1600px, 100%); }
+    .toolbar { display:flex; align-items:center; gap:8px; min-height:42px; margin:0 auto 10px; flex-wrap:wrap; }
+    .toolbar button { appearance:none; border:1px solid #b9c8d4; border-radius:8px; background:#fff; color:var(--ink); font:500 14px Arial, Helvetica, sans-serif; padding:8px 12px; cursor:pointer; transition:background 180ms ease, border-color 180ms ease, transform 120ms ease; }
+    .toolbar button:hover { background:#f7fafc; border-color:#7f96aa; }
+    .toolbar button:active { transform:translateY(1px); }
+    .toolbar button:focus-visible { outline:3px solid #a8dcd3; outline-offset:2px; }
+    .toolbar button[disabled] { opacity:.45; cursor:not-allowed; }
+    .toolbar .primary { background:#14283d; border-color:#14283d; color:#fff; }
+    .toolbar .primary:hover { background:#1c3a55; }
+    .step-status { margin-left:auto; min-width:88px; text-align:right; font:500 14px Arial, Helvetica, sans-serif; color:var(--muted); }
+    .frame { width:100%; aspect-ratio:16/9; background:#fff; box-shadow:0 8px 24px rgba(20,40,61,.12); overflow:hidden; }
+    svg { display:block; width:100%; height:100%; }
+    .motion-mask { fill:#fff; opacity:0; transition:opacity 360ms cubic-bezier(.16,1,.3,1); }
+    .motion-highlight { fill:none; stroke:#177f74; stroke-width:4; opacity:0; transition:opacity 220ms ease; }
+    .motion-highlight.red { stroke:#bf4b43; }
+    .motion-highlight.gold { stroke:#d49b16; }
+    .motion-highlight.purple { stroke:#6f4ca4; }
+    .motion-note { font:500 18px Arial, Helvetica, sans-serif; fill:#14283d; opacity:0; transition:opacity 220ms ease; }
+    .token07 { opacity:0; }
+    .packet07 { opacity:0; fill:#177f74; stroke:#fff; stroke-width:3; }
+    .packet07.red { fill:#bf4b43; }
+    .packet07.gold { fill:#d49b16; }
+    .packet07.purple { fill:#6f4ca4; }
+    .times-two { opacity:0; transition:opacity 220ms ease; font:700 24px Arial, Helvetica, sans-serif; fill:#6f4ca4; }
+
+    [data-step="1"] .mask-part-b,
+    [data-step="2"] .mask-part-b { opacity:.985; }
+    [data-step="1"] .mask-part-a-connection,
+    [data-step="2"] .mask-part-a-connection { opacity:.985; }
+    [data-step="1"] .mask-a-edges,
+    [data-step="2"] .mask-a-edges,
+    [data-step="4"] .mask-a-edges,
+    [data-step="5"] .mask-a-edges,
+    [data-step="6"] .mask-a-edges { opacity:.985; }
+    [data-step="1"] .mask-b-edges,
+    [data-step="2"] .mask-b-edges,
+    [data-step="3"] .mask-b-edges { opacity:.985; }
+    [data-step="1"] .mask-formula,
+    [data-step="2"] .mask-formula,
+    [data-step="3"] .mask-formula,
+    [data-step="4"] .mask-formula { opacity:.985; }
+    [data-step="1"] .mask-flow,
+    [data-step="2"] .mask-flow,
+    [data-step="3"] .mask-flow,
+    [data-step="4"] .mask-flow,
+    [data-step="5"] .mask-flow { opacity:.985; }
+    [data-step="1"] .mask-backward,
+    [data-step="2"] .mask-backward,
+    [data-step="3"] .mask-backward,
+    [data-step="4"] .mask-backward,
+    [data-step="5"] .mask-backward,
+    [data-step="6"] .mask-backward { opacity:.985; }
+    [data-step="1"] .mask-takeaway,
+    [data-step="2"] .mask-takeaway,
+    [data-step="3"] .mask-takeaway,
+    [data-step="4"] .mask-takeaway,
+    [data-step="5"] .mask-takeaway,
+    [data-step="6"] .mask-takeaway { opacity:.985; }
+    [data-step="2"] .token07,
+    [data-step="3"] .highlight-a,
+    [data-step="4"] .highlight-b,
+    [data-step="5"] .highlight-formula,
+    [data-step="7"] .times-two { opacity:1; }
+    [data-step="7"] .final-note { opacity:1; }
+    [data-step="3"] .packet-a,
+    [data-step="4"] .packet-b,
+    [data-step="6"] .packet-forward,
+    [data-step="7"] .packet-backward { opacity:1; }
+    [data-step="3"] .packet-a animateMotion,
+    [data-step="4"] .packet-b animateMotion,
+    [data-step="6"] .packet-forward animateMotion,
+    [data-step="7"] .packet-backward animateMotion { }
+    [data-step="3"] .highlight-a,
+    [data-step="4"] .highlight-b { animation: gentle-pulse 1.5s ease-in-out infinite; }
+    [data-step="3"] .cost10 { animation: bottleneck 1s ease-in-out infinite; }
+    [data-step="4"] .cost6 { animation: bottleneck 1s ease-in-out infinite; }
+    @keyframes gentle-pulse { 0%,100% { opacity:.45; } 50% { opacity:1; } }
+    @keyframes bottleneck { 0%,100% { transform:scale(1); transform-origin:center; } 50% { transform:scale(1.08); transform-origin:center; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+      .motion-mask { transition:none; }
+    }
+    @media (max-width:640px) { body { padding:8px; } .toolbar { gap:5px; } .toolbar button { padding:7px 9px; font-size:12px; } .step-status { margin-left:0; width:100%; text-align:left; order:5; } }
+  </style>
+</head>
+<body>
+  <main class="presenter" aria-labelledby="page-title">
+    <h1 id="page-title" hidden>Pipeline-Parallel Communication: Matching Devices Between Stages</h1>
+    <div class="toolbar" role="toolbar" aria-label="Animation controls">
+      <button type="button" id="previous">Previous</button>
+      <button type="button" id="next">Next</button>
+      <button type="button" id="play" class="primary" aria-pressed="false">Play</button>
+      <button type="button" id="reset">Reset</button>
+      <button type="button" id="complete">Show Complete View</button>
+      <span id="step-status" class="step-status" aria-live="polite">Step 1 / 7</span>
+    </div>
+    <div class="frame">
+      <svg id="scene07" data-step="1" xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title07 desc07">
+        <title id="title07">Pipeline-Parallel Communication: Matching Devices Between Stages</title>
+        <desc id="desc07">An animated explanation of device matching, bottleneck costs, minimax matching, forward activations, and backward activation gradients.</desc>
+        <defs>
+          <marker id="arrow-forward-07" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#177f74"/></marker>
+          <marker id="arrow-backward-07" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6f4ca4"/></marker>
+          <marker id="arrow-dark-07" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#24364b"/></marker>
+          <style>
+            .ink { fill: #14283d; }
+            .muted { fill: #5a6c80; }
+            .small { font: 500 18px Arial, Helvetica, sans-serif; letter-spacing: .2px; }
+            .body { font: 400 20px Arial, Helvetica, sans-serif; }
+            .label { font: 500 22px Arial, Helvetica, sans-serif; }
+            .section { font: 700 24px Arial, Helvetica, sans-serif; letter-spacing: .6px; }
+            .title { font: 700 38px Arial, Helvetica, sans-serif; letter-spacing: -.6px; }
+            .subtitle { font: 400 22px Arial, Helvetica, sans-serif; }
+            .device { font: 700 19px Arial, Helvetica, sans-serif; }
+            .formula { font: 400 27px Georgia, 'Times New Roman', serif; }
+            .mono { font: 700 20px 'Courier New', monospace; }
+          </style>
+        </defs>
+        <rect width="1600" height="900" fill="#ffffff"/>
+        <rect x="48" y="38" width="10" height="96" rx="5" fill="#177f74"/>
+        <text x="82" y="76" class="title ink">Pipeline-Parallel Communication: Matching Devices Between Stages</text>
+        <text x="82" y="113" class="subtitle muted">Neighboring pipeline stages must pair devices processing the same micro-batch.</text>
+        <text x="1518" y="76" text-anchor="end" class="mono muted">VISUAL 07</text>
+        <text x="1518" y="108" text-anchor="end" class="small muted">D_DP = 3  ·  D_PP = 4  ·  N = 12</text>
+        <rect x="48" y="166" width="590" height="548" rx="18" fill="#f7fafc" stroke="#d5e0e9" stroke-width="2"/>
+        <text x="82" y="211" class="section ink">A  WHY MATCHING IS REQUIRED</text>
+        <text x="82" y="244" class="body muted">One device per micro-batch, one partner in the next stage.</text>
+        <rect x="91" y="278" width="160" height="250" rx="16" fill="#e7f4f1" stroke="#1b9e77" stroke-width="3"/>
+        <text x="171" y="314" text-anchor="middle" class="label" fill="#176f61">C1  (C_j)</text>
+        <text x="171" y="339" text-anchor="middle" class="small muted">stage j</text>
+        <circle cx="171" cy="383" r="28" fill="#ffffff" stroke="#1b9e77" stroke-width="3"/><circle cx="171" cy="449" r="28" fill="#ffffff" stroke="#1b9e77" stroke-width="3"/><circle cx="171" cy="515" r="28" fill="#ffffff" stroke="#1b9e77" stroke-width="3"/>
+        <text x="171" y="390" text-anchor="middle" class="device" fill="#176f61">d1</text><text x="171" y="456" text-anchor="middle" class="device" fill="#176f61">d2</text><text x="171" y="522" text-anchor="middle" class="device" fill="#176f61">d3</text>
+        <rect x="410" y="278" width="160" height="250" rx="16" fill="#eaf0fb" stroke="#377eb8" stroke-width="3"/>
+        <text x="490" y="314" text-anchor="middle" class="label" fill="#2c6291">C2  (C_j')</text>
+        <text x="490" y="339" text-anchor="middle" class="small muted">stage j + 1</text>
+        <circle cx="490" cy="383" r="28" fill="#ffffff" stroke="#377eb8" stroke-width="3"/><circle cx="490" cy="449" r="28" fill="#ffffff" stroke="#377eb8" stroke-width="3"/><circle cx="490" cy="515" r="28" fill="#ffffff" stroke="#377eb8" stroke-width="3"/>
+        <text x="490" y="390" text-anchor="middle" class="device" fill="#2c6291">d4</text><text x="490" y="456" text-anchor="middle" class="device" fill="#2c6291">d5</text><text x="490" y="522" text-anchor="middle" class="device" fill="#2c6291">d6</text>
+        <path d="M 200 383 C 276 353, 389 353, 462 383" fill="none" stroke="#d49b16" stroke-width="4"/><path d="M 200 449 C 276 419, 389 419, 462 449" fill="none" stroke="#d49b16" stroke-width="4"/><path d="M 200 515 C 276 545, 389 545, 462 515" fill="none" stroke="#d49b16" stroke-width="4"/>
+        <rect x="260" y="365" width="144" height="42" rx="21" fill="#fff7df" stroke="#d49b16" stroke-width="2"/>
+        <text x="332" y="392" text-anchor="middle" class="label" fill="#8c6508">Perfect matching</text>
+        <text x="332" y="595" text-anchor="middle" class="small muted">(d1,d5)   (d2,d4)   (d3,d6)</text>
+        <path d="M 265 624 L 399 624" fill="none" stroke="#177f74" stroke-width="4" marker-end="url(#arrow-forward-07)"/><text x="332" y="612" text-anchor="middle" class="small" fill="#177f74">Forward: activations</text>
+        <path d="M 399 664 L 265 664" fill="none" stroke="#6f4ca4" stroke-width="4" stroke-dasharray="10 8" marker-end="url(#arrow-backward-07)"/><text x="332" y="652" text-anchor="middle" class="small" fill="#6f4ca4">Backward: activation gradients</text>
+        <text x="82" y="692" class="body ink">Each pair carries the same micro-batch across adjacent stages.</text>
+        <rect x="668" y="166" width="884" height="548" rx="18" fill="#ffffff" stroke="#d5e0e9" stroke-width="2"/>
+        <text x="702" y="211" class="section ink">B  DIFFERENT MATCHINGS HAVE DIFFERENT COSTS</text>
+        <text x="702" y="244" class="body muted">A single slow pair can throttle the neighboring stages.</text>
+        <rect x="702" y="274" width="388" height="238" rx="14" fill="#fff7f5" stroke="#e6b9b2" stroke-width="2"/>
+        <text x="728" y="310" class="label ink">Matching A</text><text x="1062" y="310" text-anchor="end" class="small" fill="#bf4b43">bottleneck = 10</text>
+        <circle cx="754" cy="354" r="22" fill="#e7f4f1" stroke="#1b9e77" stroke-width="3"/><circle cx="754" cy="414" r="22" fill="#e7f4f1" stroke="#1b9e77" stroke-width="3"/><circle cx="754" cy="474" r="22" fill="#e7f4f1" stroke="#1b9e77" stroke-width="3"/>
+        <text x="754" y="361" text-anchor="middle" class="device" fill="#176f61">d1</text><text x="754" y="421" text-anchor="middle" class="device" fill="#176f61">d2</text><text x="754" y="481" text-anchor="middle" class="device" fill="#176f61">d3</text>
+        <circle cx="1024" cy="354" r="22" fill="#eaf0fb" stroke="#377eb8" stroke-width="3"/><circle cx="1024" cy="414" r="22" fill="#eaf0fb" stroke="#377eb8" stroke-width="3"/><circle cx="1024" cy="474" r="22" fill="#eaf0fb" stroke="#377eb8" stroke-width="3"/>
+        <text x="1024" y="361" text-anchor="middle" class="device" fill="#2c6291">d4</text><text x="1024" y="421" text-anchor="middle" class="device" fill="#2c6291">d5</text><text x="1024" y="481" text-anchor="middle" class="device" fill="#2c6291">d6</text>
+        <path d="M 781 354 L 997 354" stroke="#bf4b43" stroke-width="4"/><path d="M 781 414 L 997 414" stroke="#d49b16" stroke-width="4"/><path d="M 781 474 L 997 474" stroke="#bf4b43" stroke-width="4"/>
+        <rect x="854" y="330" width="58" height="36" rx="18" fill="#ffffff" stroke="#d9a29b" stroke-width="2"/><text x="883" y="354" text-anchor="middle" class="label" fill="#bf4b43">2</text><rect x="854" y="396" width="58" height="36" rx="18" fill="#ffffff" stroke="#e0c47e" stroke-width="2"/><text x="883" y="420" text-anchor="middle" class="label" fill="#8c6508">3</text><rect x="854" y="456" width="58" height="36" rx="18" fill="#fff0ed" stroke="#bf4b43" stroke-width="2"/><text x="883" y="480" text-anchor="middle" class="label" fill="#bf4b43">10</text><text x="754" y="507" text-anchor="middle" class="small muted">C1</text><text x="1024" y="507" text-anchor="middle" class="small muted">C2</text>
+        <rect x="1120" y="274" width="398" height="238" rx="14" fill="#f2fbf8" stroke="#9dd5c9" stroke-width="3"/>
+        <text x="1146" y="310" class="label ink">Matching B</text><text x="1490" y="310" text-anchor="end" class="small" fill="#177f74">bottleneck = 6</text>
+        <circle cx="1172" cy="354" r="22" fill="#e7f4f1" stroke="#1b9e77" stroke-width="3"/><circle cx="1172" cy="414" r="22" fill="#e7f4f1" stroke="#1b9e77" stroke-width="3"/><circle cx="1172" cy="474" r="22" fill="#e7f4f1" stroke="#1b9e77" stroke-width="3"/>
+        <text x="1172" y="361" text-anchor="middle" class="device" fill="#176f61">d1</text><text x="1172" y="421" text-anchor="middle" class="device" fill="#176f61">d2</text><text x="1172" y="481" text-anchor="middle" class="device" fill="#176f61">d3</text>
+        <circle cx="1452" cy="354" r="22" fill="#eaf0fb" stroke="#377eb8" stroke-width="3"/><circle cx="1452" cy="414" r="22" fill="#eaf0fb" stroke="#377eb8" stroke-width="3"/><circle cx="1452" cy="474" r="22" fill="#eaf0fb" stroke="#377eb8" stroke-width="3"/>
+        <text x="1452" y="361" text-anchor="middle" class="device" fill="#2c6291">d4</text><text x="1452" y="421" text-anchor="middle" class="device" fill="#2c6291">d5</text><text x="1452" y="481" text-anchor="middle" class="device" fill="#2c6291">d6</text>
+        <path d="M 1199 354 C 1260 342, 1364 342, 1425 414" stroke="#d49b16" stroke-width="4" fill="none"/><path d="M 1199 414 C 1260 426, 1364 426, 1425 474" stroke="#d49b16" stroke-width="4" fill="none"/><path d="M 1199 474 C 1260 462, 1364 462, 1425 354" stroke="#d49b16" stroke-width="4" fill="none"/>
+        <rect x="1270" y="330" width="58" height="36" rx="18" fill="#ffffff" stroke="#e0c47e" stroke-width="2"/><text x="1299" y="354" text-anchor="middle" class="label" fill="#8c6508">4</text><rect x="1270" y="396" width="58" height="36" rx="18" fill="#ffffff" stroke="#e0c47e" stroke-width="2"/><text x="1299" y="420" text-anchor="middle" class="label" fill="#8c6508">5</text><rect x="1270" y="456" width="58" height="36" rx="18" fill="#ffffff" stroke="#9dd5c9" stroke-width="2"/><text x="1299" y="480" text-anchor="middle" class="label" fill="#177f74">6</text><text x="1172" y="507" text-anchor="middle" class="small muted">C1</text><text x="1452" y="507" text-anchor="middle" class="small muted">C2</text>
+        <rect x="702" y="538" width="816" height="140" rx="14" fill="#f7fafc" stroke="#d5e0e9" stroke-width="2"/>
+        <text x="728" y="572" class="formula ink">min<tspan baseline-shift="sub" font-size="17">M</tspan>  max<tspan baseline-shift="sub" font-size="17">(d,d')∈M</tspan>  2( α<tspan baseline-shift="sub" font-size="17">d,d'</tspan> + c<tspan baseline-shift="sub" font-size="17">PP</tspan> / β<tspan baseline-shift="sub" font-size="17">d,d'</tspan> )</text>
+        <text x="728" y="608" class="small ink"><tspan font-weight="700">cPP</tspan> = activation / activation-gradient volume</text><text x="1150" y="608" class="small ink"><tspan font-weight="700">α</tspan> = latency</text><text x="1300" y="608" class="small ink"><tspan font-weight="700">β</tspan> = bandwidth</text>
+        <text x="728" y="642" class="small ink"><tspan font-weight="700">max</tspan> = slowest matched pair</text><text x="1040" y="642" class="small ink"><tspan font-weight="700">min over M</tspan> = choose the best matching</text><text x="728" y="670" class="small muted">2 = forward + backward communication</text><text x="1518" y="670" text-anchor="end" class="small" fill="#177f74">Choose Matching B: 6 &lt; 10</text>
+        <rect x="48" y="756" width="1504" height="102" rx="18" fill="#14283d"/><text x="82" y="795" class="section" fill="#ffffff">KEY TAKEAWAY</text><text x="82" y="832" class="body" fill="#ffffff">The best stage-to-stage connection is the perfect matching whose slowest device pair is as fast as possible.</text><text x="1518" y="832" text-anchor="end" class="small" fill="#a8dcd3">toy costs shown for intuition, not paper measurements</text>
+
+        <!-- Motion overlays. The static diagram above remains the source of truth. -->
+        <g id="motion07" pointer-events="none">
+          <rect class="motion-mask mask-part-b" x="660" y="158" width="900" height="570"/>
+          <rect class="motion-mask mask-part-a-connection" x="195" y="330" width="275" height="370"/>
+          <rect class="motion-mask mask-a-edges" x="680" y="260" width="430" height="265"/>
+          <rect class="motion-mask mask-b-edges" x="1100" y="260" width="440" height="265"/>
+          <rect class="motion-mask mask-formula" x="690" y="528" width="840" height="158"/>
+          <rect class="motion-mask mask-flow" x="245" y="575" width="180" height="112"/>
+          <rect class="motion-mask mask-backward" x="245" y="642" width="180" height="48"/>
+          <rect class="motion-mask mask-takeaway" x="40" y="748" width="1520" height="118"/>
+
+          <g class="token07"><animateMotion dur="1.3s" fill="freeze" path="M 58 330 C 86 345, 118 364, 145 383"/><circle cx="0" cy="0" r="14" fill="#d49b16" stroke="#fff" stroke-width="3"/><text x="0" y="6" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#14283d">μ1</text></g>
+          <g class="token07"><animateMotion dur="1.45s" fill="freeze" path="M 58 430 C 88 432, 116 441, 145 449"/><circle cx="0" cy="0" r="14" fill="#d49b16" stroke="#fff" stroke-width="3"/><text x="0" y="6" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#14283d">μ2</text></g>
+          <g class="token07"><animateMotion dur="1.6s" fill="freeze" path="M 58 535 C 88 530, 116 520, 145 515"/><circle cx="0" cy="0" r="14" fill="#d49b16" stroke="#fff" stroke-width="3"/><text x="0" y="6" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#14283d">μ3</text></g>
+
+          <rect class="motion-highlight gold highlight-a" x="840" y="322" width="86" height="176" rx="26"/>
+          <rect class="motion-highlight teal highlight-b" x="1256" y="322" width="86" height="176" rx="26"/>
+          <rect class="motion-highlight red cost10" x="848" y="449" width="70" height="50" rx="24"/>
+          <rect class="motion-highlight teal cost6" x="1264" y="449" width="70" height="50" rx="24"/>
+          <rect class="motion-highlight purple highlight-formula" x="1018" y="614" width="268" height="38" rx="18"/>
+          <text class="times-two" x="520" y="658">×2</text>
+
+          <circle class="packet07 packet-a red" cx="0" cy="0" r="9"><animateMotion dur="2.4s" fill="freeze" path="M 781 354 L 997 354"/></circle>
+          <circle class="packet07 packet-a gold" cx="0" cy="0" r="9"><animateMotion dur="2.7s" fill="freeze" path="M 781 414 L 997 414"/></circle>
+          <circle class="packet07 packet-a red" cx="0" cy="0" r="9"><animateMotion dur="3.8s" fill="freeze" path="M 781 474 L 997 474"/></circle>
+          <circle class="packet07 packet-b gold" cx="0" cy="0" r="9"><animateMotion dur="2.3s" fill="freeze" path="M 1199 354 C 1260 342, 1364 342, 1425 414"/></circle>
+          <circle class="packet07 packet-b gold" cx="0" cy="0" r="9"><animateMotion dur="2.6s" fill="freeze" path="M 1199 414 C 1260 426, 1364 426, 1425 474"/></circle>
+          <circle class="packet07 packet-b teal" cx="0" cy="0" r="9"><animateMotion dur="2.9s" fill="freeze" path="M 1199 474 C 1260 462, 1364 462, 1425 354"/></circle>
+          <circle class="packet07 packet-forward teal" cx="0" cy="0" r="9"><animateMotion dur="2.2s" fill="freeze" path="M 265 624 L 399 624"/></circle>
+          <circle class="packet07 packet-backward purple" cx="0" cy="0" r="9"><animateMotion dur="2.2s" fill="freeze" path="M 399 664 L 265 664"/></circle>
+        </g>
+      </svg>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const scene = document.getElementById('scene07');
+      const previous = document.getElementById('previous');
+      const next = document.getElementById('next');
+      const play = document.getElementById('play');
+      const reset = document.getElementById('reset');
+      const complete = document.getElementById('complete');
+      const status = document.getElementById('step-status');
+      const total = 7;
+      const intervalMs = 3400;
+      let step = 1;
+      let timer = null;
+      let playing = false;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const tokenPaths = [
+        { points:[[58,330],[86,345],[118,364],[145,383]], duration:1300, group:true },
+        { points:[[58,430],[88,432],[116,441],[145,449]], duration:1450, group:true },
+        { points:[[58,535],[88,530],[116,520],[145,515]], duration:1600, group:true }
+      ];
+      const packetPaths = {
+        a:[{points:[[781,354],[997,354]],duration:2400},{points:[[781,414],[997,414]],duration:2700},{points:[[781,474],[997,474]],duration:3800}],
+        b:[{points:[[1199,354],[1260,342],[1364,342],[1425,414]],duration:2300},{points:[[1199,414],[1260,426],[1364,426],[1425,474]],duration:2600},{points:[[1199,474],[1260,462],[1364,462],[1425,354]],duration:2900}],
+        forward:{points:[[265,624],[399,624]],duration:2200},
+        backward:{points:[[399,664],[265,664]],duration:2200}
+      };
+      function cubic(p0,p1,p2,p3,t) {
+        const u=1-t; return [u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]];
+      }
+      function positionOn(points,t) {
+        if (points.length === 2) return [points[0][0]+(points[1][0]-points[0][0])*t,points[0][1]+(points[1][1]-points[0][1])*t];
+        return cubic(points[0],points[1],points[2],points[3],t);
+      }
+      function runPath(node,path,group) {
+        const start=performance.now();
+        function frame(now) {
+          const progress=reduced?1:Math.min(1,(now-start)/path.duration);
+          const eased=1-Math.pow(1-progress,4); const p=positionOn(path.points,eased);
+          if (group) node.setAttribute('transform',`translate(${p[0]} ${p[1]})`);
+          else { node.setAttribute('cx',String(p[0])); node.setAttribute('cy',String(p[1])); }
+          if (progress<1) window.requestAnimationFrame(frame);
+        }
+        window.requestAnimationFrame(frame);
+      }
+      function resetMotion() {
+        scene.querySelectorAll('.token07')[0].setAttribute('transform','translate(58 330)');
+        scene.querySelectorAll('.token07')[1].setAttribute('transform','translate(58 430)');
+        scene.querySelectorAll('.token07')[2].setAttribute('transform','translate(58 535)');
+        scene.querySelectorAll('.packet07').forEach((node) => { node.setAttribute('cx','0'); node.setAttribute('cy','0'); });
+      }
+      function beginAnimations(nextStep) {
+        if (nextStep === 1) resetMotion();
+        if (nextStep === 2) tokenPaths.forEach((path,index) => runPath(scene.querySelectorAll('.token07')[index],path,true));
+        if (nextStep === 3) packetPaths.a.forEach((path,index) => runPath(scene.querySelectorAll('.packet-a')[index],path,false));
+        if (nextStep === 4) packetPaths.b.forEach((path,index) => runPath(scene.querySelectorAll('.packet-b')[index],path,false));
+        if (nextStep === 6) runPath(scene.querySelector('.packet-forward'),packetPaths.forward,false);
+        if (nextStep === 7) runPath(scene.querySelector('.packet-backward'),packetPaths.backward,false);
+      }
+
+      function render(nextStep) {
+        step = Math.max(1, Math.min(total, nextStep));
+        scene.dataset.step = String(step);
+        status.textContent = `Step ${step} / ${total}`;
+        previous.disabled = step === 1;
+        next.disabled = step === total;
+        play.textContent = playing ? 'Pause' : 'Play';
+        play.setAttribute('aria-pressed', String(playing));
+        if (!reduced) beginAnimations(step);
+        if (step === total && playing) stop();
+      }
+      function go(delta) { stop(); render(step + delta); }
+      function start() { if (step === total) render(1); playing = true; play.textContent = 'Pause'; play.setAttribute('aria-pressed','true'); timer = window.setInterval(() => { if (step >= total) return stop(); render(step + 1); }, intervalMs); }
+      function stop() { playing = false; if (timer) window.clearInterval(timer); timer = null; play.textContent = 'Play'; play.setAttribute('aria-pressed','false'); }
+      previous.addEventListener('click', () => go(-1));
+      next.addEventListener('click', () => go(1));
+      reset.addEventListener('click', () => { stop(); render(1); });
+      complete.addEventListener('click', () => { stop(); render(total); });
+      play.addEventListener('click', () => playing ? stop() : start());
+      document.addEventListener('keydown', (event) => {
+        if (event.target && ['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)) return;
+        if (event.key === 'ArrowRight') { event.preventDefault(); go(1); }
+        else if (event.key === 'ArrowLeft') { event.preventDefault(); go(-1); }
+        else if (event.key === ' ') { event.preventDefault(); playing ? stop() : start(); }
+        else if (event.key.toLowerCase() === 'r') { event.preventDefault(); stop(); render(1); }
+      });
+      render(1);
+    })();
+  </script>
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  if (!doc.documentElement || doc.documentElement.dataset.masterBridge === "1") return;
+  doc.documentElement.dataset.masterBridge = "1";
+  var style = doc.createElement("style");
+  style.textContent = "[role=\"toolbar\"], .toolbar, .controls, .controlbar { display:none !important; } html,body { overflow:hidden !important; } body { margin:0 !important; padding:0 !important; }";
+  (doc.head || doc.documentElement).appendChild(style);
+  function progress() {
+    var text = doc.body ? doc.body.textContent : "";
+    var match = text.match(/\bStep\s+(\d+)\s*\/\s*(\d+)\b/i);
+    return match ? { current: Number(match[1]), max: Number(match[2]) } : { current: 1, max: 1 };
+  }
+  function findButton(direction) {
+    var wanted = direction > 0 ? /^next$/i : /^(previous|prev)$/i;
+    return Array.from(doc.querySelectorAll("button")).find(function (button) { return wanted.test(button.textContent.trim()); });
+  }
+  var lastReveal = 0;
+  doc.addEventListener("pointermove", function () {
+    var now = Date.now();
+    if (now - lastReveal > 250) {
+      lastReveal = now;
+      window.parent.postMessage({ source: "master-presentation", type: "reveal" }, "*");
+    }
+  }, { passive: true });
+  doc.addEventListener("keydown", function (event) {
+    if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+    var key = event.key;
+    if (key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "overview" }, "*");
+      return;
+    }
+    if (key.toLowerCase() === "f") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "fullscreen" }, "*");
+      return;
+    }
+    var direction = key === "ArrowRight" || key === "PageDown" ? 1 : key === "ArrowLeft" || key === "PageUp" ? -1 : 0;
+    if (!direction) return;
+    var state = progress();
+    var boundary = direction > 0 ? state.current >= state.max : state.current <= 1;
+    if (event.shiftKey || boundary) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "move", direction: direction, force: event.shiftKey }, "*");
+    } else if (key === "PageDown" || key === "PageUp") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var button = findButton(direction);
+      if (button) button.click();
+    }
+  }, true);
+})();
+</script>
+</body>
+</html>

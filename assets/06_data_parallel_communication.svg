@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">How Data-Parallel Communication Cost Is Computed</title>
+  <desc id="desc">A concrete data-parallel group C2 shows local gradient shards, two-way shard exchange, the cost formula, and illustrative bottleneck values across groups.</desc>
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#1b3557" flood-opacity="0.10"/></filter>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#318db2"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" height="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4b9b70"/></marker>
+    <style>
+      .eyebrow { font: 600 14px Inter, Arial, sans-serif; letter-spacing: 2px; fill: #2b789c; }
+      .title { font: 600 34px Inter, Arial, sans-serif; fill: #15263e; }
+      .subtitle { font: 400 18px Inter, Arial, sans-serif; fill: #5e6b7e; }
+      .section { font: 600 19px Inter, Arial, sans-serif; fill: #15263e; }
+      .label { font: 500 16px Inter, Arial, sans-serif; fill: #15263e; }
+      .small { font: 400 13px Inter, Arial, sans-serif; fill: #68758a; }
+      .tiny { font: 400 12px Inter, Arial, sans-serif; fill: #68758a; }
+      .formula { font: 500 18px 'IBM Plex Mono', Consolas, monospace; fill: #15263e; }
+      .panel { fill: #ffffff; stroke: #d9e3ee; stroke-width: 1.5; }
+      .device-card { fill: #eef8fb; stroke: #9dd1df; stroke-width: 1.5; }
+      .shard { fill: #dff1f6; stroke: #55a8be; stroke-width: 1.2; }
+      .flow { stroke: #318db2; stroke-width: 2; fill: none; }
+      .flow-back { stroke: #4b9b70; stroke-width: 2; fill: none; stroke-dasharray: 7 5; }
+      .bar-bg { fill: #e9eef4; }
+      .bar { fill: #318db2; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#fbfcfe"/>
+  <text x="70" y="58" class="eyebrow">DECENTRALIZED TRAINING / VISUAL 06</text>
+  <text x="70" y="101" class="title">How Data-Parallel Communication Cost Is Computed</text>
+  <text x="70" y="134" class="subtitle">Devices working on the same stage aggregate gradients, and the slowest participant determines the group time.</text>
+  <line x1="70" y1="163" x2="1530" y2="163" stroke="#d9e3ee"/>
+
+  <!-- left: concrete group -->
+  <rect x="70" y="190" width="560" height="310" rx="22" class="panel" filter="url(#shadow)"/>
+  <text x="100" y="230" class="section">Concrete group: C2 = { d4, d5, d6 }</text>
+  <text x="100" y="255" class="small">all devices process Stage 2, one micro-batch each</text>
+  <g>
+    <rect x="100" y="282" width="156" height="168" rx="16" class="device-card"/>
+    <circle cx="132" cy="316" r="20" fill="#318db2"/><text x="132" y="321" class="label" text-anchor="middle" fill="#ffffff">d4</text>
+    <text x="100" y="364" class="small">Micro-batch 1</text><text x="100" y="387" class="label">local gradient</text>
+    <rect x="100" y="405" width="112" height="18" rx="9" class="shard"/><text x="116" y="418" class="tiny">shard g4</text>
+    <rect x="274" y="282" width="156" height="168" rx="16" class="device-card"/>
+    <circle cx="306" cy="316" r="20" fill="#318db2"/><text x="306" y="321" class="label" text-anchor="middle" fill="#ffffff">d5</text>
+    <text x="274" y="364" class="small">Micro-batch 2</text><text x="274" y="387" class="label">local gradient</text>
+    <rect x="274" y="405" width="112" height="18" rx="9" class="shard"/><text x="290" y="418" class="tiny">shard g5</text>
+    <rect x="448" y="282" width="156" height="168" rx="16" class="device-card"/>
+    <circle cx="480" cy="316" r="20" fill="#318db2"/><text x="480" y="321" class="label" text-anchor="middle" fill="#ffffff">d6</text>
+    <text x="448" y="364" class="small">Micro-batch 3</text><text x="448" y="387" class="label">local gradient</text>
+    <rect x="448" y="405" width="112" height="18" rx="9" class="shard"/><text x="464" y="418" class="tiny">shard g6</text>
+  </g>
+
+  <!-- formula -->
+  <rect x="670" y="190" width="860" height="310" rx="22" class="panel" filter="url(#shadow)"/>
+  <text x="700" y="230" class="section">The group cost formula</text>
+  <text x="700" y="255" class="small">two-way exchange with every peer; bottleneck is the maximum</text>
+  <text x="700" y="300" class="formula">DATAP-COST(Cj)</text>
+  <text x="700" y="330" class="formula">= max<tspan baseline-shift="sub" font-size="12">d∈Cj</tspan>  Σ<tspan baseline-shift="sub" font-size="12">d'∈Cj−{d}</tspan></text>
+  <text x="700" y="360" class="formula">  2 ( α<tspan baseline-shift="sub" font-size="12">d,d'</tspan> + c<tspan baseline-shift="sub" font-size="12">DP</tspan> / (D<tspan baseline-shift="sub" font-size="12">DP</tspan> β<tspan baseline-shift="sub" font-size="12">d,d'</tspan>) )</text>
+  <line x1="700" y1="382" x2="1500" y2="382" stroke="#d9e3ee"/>
+  <g>
+    <text x="700" y="410" class="tiny"><tspan fill="#318db2">α</tspan><tspan baseline-shift="sub" font-size="9">d,d'</tspan> → network latency</text>
+    <text x="700" y="435" class="tiny"><tspan fill="#318db2">cDP</tspan> → total gradient/parameter volume for a stage</text>
+    <text x="1110" y="410" class="tiny"><tspan fill="#318db2">cDP / DDP</tspan> → shard size</text>
+    <text x="1110" y="435" class="tiny"><tspan fill="#318db2">β</tspan><tspan baseline-shift="sub" font-size="9">d,d'</tspan> → bandwidth</text>
+    <text x="700" y="463" class="tiny"><tspan fill="#318db2">2</tspan> → exchange + send aggregated result back</text>
+    <text x="1110" y="463" class="tiny"><tspan fill="#318db2">Σ</tspan> → communicate with every peer in Cj</text>
+  </g>
+
+  <!-- two-phase communication -->
+  <rect x="70" y="530" width="1460" height="122" rx="22" class="panel" filter="url(#shadow)"/>
+  <text x="100" y="566" class="section">Two communication phases</text>
+  <g>
+    <circle cx="430" cy="587" r="17" fill="#318db2"/><text x="430" y="593" class="label" text-anchor="middle" fill="#ffffff">1</text>
+    <text x="460" y="580" class="label">Shard exchange / aggregation</text><text x="460" y="604" class="small">each device sends its local shard to the responsible device</text>
+    <path d="M850 587 L900 587" stroke="#318db2" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+    <circle cx="940" cy="587" r="17" fill="#4b9b70"/><text x="940" y="593" class="label" text-anchor="middle" fill="#ffffff">2</text>
+    <text x="970" y="580" class="label">Distribute aggregated shards back</text><text x="970" y="604" class="small">the return path completes the all-to-all exchange</text>
+  </g>
+  <rect x="1290" y="555" width="192" height="64" rx="14" fill="#f3fbf8" stroke="#b9dec8"/>
+  <text x="1386" y="580" class="label" text-anchor="middle" fill="#26724c">send local shard</text>
+  <text x="1386" y="605" class="label" text-anchor="middle" fill="#26724c">+ return result ×2</text>
+
+  <!-- toy timing -->
+  <rect x="70" y="682" width="890" height="165" rx="22" class="panel" filter="url(#shadow)"/>
+  <text x="100" y="718" class="section">Toy synchronization completion</text>
+  <text x="100" y="741" class="small">illustrative numbers for explanation only</text>
+  <g>
+    <text x="100" y="774" class="label">d4</text><rect x="150" y="760" width="360" height="20" rx="10" class="bar-bg"/><rect x="150" y="760" width="252" height="20" rx="10" class="bar"/><text x="525" y="776" class="label">7 units</text>
+    <text x="100" y="807" class="label">d5</text><rect x="150" y="793" width="360" height="20" rx="10" class="bar-bg"/><rect x="150" y="793" width="180" height="20" rx="10" class="bar"/><text x="345" y="809" class="label">5 units</text>
+    <text x="100" y="840" class="label">d6</text><rect x="150" y="826" width="360" height="20" rx="10" class="bar-bg"/><rect x="150" y="826" width="360" height="20" rx="10" fill="#d45c49"/><text x="525" y="842" class="label" fill="#a84136">10 units</text>
+  </g>
+  <rect x="620" y="760" width="300" height="64" rx="14" fill="#fff0ec" stroke="#e3b0a7"/>
+  <text x="770" y="788" class="label" text-anchor="middle" fill="#a84136">slowest device wins</text>
+  <text x="770" y="812" class="formula" text-anchor="middle">DATAP-COST(C2) = 10</text>
+
+  <!-- across groups -->
+  <rect x="990" y="682" width="540" height="165" rx="22" class="panel" filter="url(#shadow)"/>
+  <text x="1020" y="718" class="section">All groups run in parallel</text>
+  <text x="1020" y="741" class="small">the slowest group sets the overall data-parallel time</text>
+  <g>
+    <rect x="1020" y="764" width="96" height="44" rx="12" fill="#eaf5ef" stroke="#b9dec8"/><text x="1068" y="784" class="label" text-anchor="middle">C1</text><text x="1068" y="802" class="tiny" text-anchor="middle">7 units</text>
+    <rect x="1133" y="764" width="96" height="44" rx="12" fill="#fff0ec" stroke="#e3b0a7"/><text x="1181" y="784" class="label" text-anchor="middle">C2</text><text x="1181" y="802" class="tiny" text-anchor="middle" fill="#a84136">10 units</text>
+    <rect x="1246" y="764" width="96" height="44" rx="12" fill="#eaf5ef" stroke="#b9dec8"/><text x="1294" y="784" class="label" text-anchor="middle">C3</text><text x="1294" y="802" class="tiny" text-anchor="middle">6 units</text>
+    <rect x="1359" y="764" width="96" height="44" rx="12" fill="#eaf5ef" stroke="#b9dec8"/><text x="1407" y="784" class="label" text-anchor="middle">C4</text><text x="1407" y="802" class="tiny" text-anchor="middle">8 units</text>
+  </g>
+  <text x="1020" y="830" class="formula">max<tspan baseline-shift="sub" font-size="12">j</tspan> DATAP-COST(Cj) = 10</text>
+
+  <!-- takeaway -->
+  <rect x="70" y="865" width="1460" height="1" fill="#d9e3ee"/>
+  <text x="70" y="888" class="eyebrow" fill="#26724c">KEY TAKEAWAY</text>
+  <text x="240" y="888" class="label">Inside a data-parallel group, the slowest device dominates; across groups, the slowest group dominates.</text>
+</svg>

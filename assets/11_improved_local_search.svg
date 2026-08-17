@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Improved Local Search: Turn Fast Internal Links into Fast Pipeline Links</title>
+  <desc id="desc">A before and after graph-partition diagram shows four candidate swaps and how moving one endpoint converts fast internal links into useful pipeline matching links.</desc>
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#18243f" flood-opacity="0.12"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#65738b"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#27a267"/></marker>
+    <linearGradient id="beforeBg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fafbfe"/><stop offset="1" stop-color="#f2f5fa"/></linearGradient>
+    <linearGradient id="afterBg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f0fbf5"/><stop offset="1" stop-color="#f7fcf9"/></linearGradient>
+    <style>
+      .bg { fill:#f7f9fc; }
+      .ink { fill:#172033; }
+      .muted { fill:#5e6b85; }
+      .title { font:500 32px Arial, Helvetica, sans-serif; }
+      .subtitle { font:400 18px Arial, Helvetica, sans-serif; }
+      .label { font:500 15px Arial, Helvetica, sans-serif; letter-spacing:.35px; }
+      .body { font:400 17px Arial, Helvetica, sans-serif; }
+      .small { font:400 14px Arial, Helvetica, sans-serif; }
+      .tiny { font:500 12px Arial, Helvetica, sans-serif; letter-spacing:.45px; }
+      .step { font:500 13px Arial, Helvetica, sans-serif; letter-spacing:1.2px; }
+      .node { stroke:#ffffff; stroke-width:3; }
+      .faint { fill:#b9c2d0; stroke:#ffffff; stroke-width:2; }
+      .fast { fill:none; stroke:#27a267; stroke-width:7; stroke-linecap:round; }
+      .fastAfter { fill:none; stroke:#27a267; stroke-width:4; stroke-dasharray:9 6; }
+      .neutralEdge { fill:none; stroke:#8d99ab; stroke-width:2.5; }
+      .partition { stroke:#d7dfeb; stroke-width:2; }
+      .group1 { fill:#7c3aed; }
+      .group2 { fill:#2563eb; }
+      .greenText { fill:#18824f; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1600" height="900"/>
+  <text x="70" y="68" class="title ink">Improved Local Search: Turn Fast Internal Links into Fast Pipeline Links</text>
+  <text x="70" y="101" class="subtitle muted">The paper designs swaps around the fastest links because pipeline communication can exploit them after the swap.</text>
+  <text x="1530" y="68" text-anchor="end" class="tiny muted">VISUAL 11</text>
+  <g transform="translate(70 128)">
+    <rect width="1460" height="48" rx="12" fill="#eef9f3" stroke="#b5dfc7" stroke-width="2"/>
+    <text x="24" y="31" class="label" fill="#18824f">PAPER-TAILORED HEURISTIC</text>
+    <text x="1380" y="31" text-anchor="end" class="small muted">targeted candidate improvement, not a guarantee of global optimality</text>
+  </g>
+
+  <!-- before section -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="210" width="555" height="430" rx="20" fill="url(#beforeBg)" stroke="#d7dfeb" stroke-width="2"/>
+  </g>
+  <text x="100" y="247" class="step muted">BEFORE</text>
+  <text x="100" y="280" class="label ink">Fastest internal links in two groups</text>
+
+  <rect x="100" y="313" width="232" height="196" rx="16" fill="#faf8ff" class="partition"/>
+  <rect x="363" y="313" width="232" height="196" rx="16" fill="#f5f8ff" class="partition"/>
+  <text x="122" y="345" class="label" fill="#7c3aed">C<tspan baseline-shift="sub" font-size="11">j</tspan></text>
+  <text x="385" y="345" class="label" fill="#2563eb">C<tspan baseline-shift="sub" font-size="11">j'</tspan></text>
+  <!-- faint other devices -->
+  <circle cx="140" cy="465" r="12" class="faint"/><circle cx="290" cy="465" r="12" class="faint"/>
+  <circle cx="403" cy="465" r="12" class="faint"/><circle cx="553" cy="465" r="12" class="faint"/>
+  <text x="140" y="469" text-anchor="middle" class="tiny muted">·</text><text x="290" y="469" text-anchor="middle" class="tiny muted">·</text><text x="403" y="469" text-anchor="middle" class="tiny muted">·</text><text x="553" y="469" text-anchor="middle" class="tiny muted">·</text>
+  <!-- first fast pair -->
+  <line x1="181" y1="408" x2="250" y2="408" class="fast"/>
+  <circle cx="181" cy="408" r="24" fill="#7c3aed" class="node"/><text x="181" y="414" text-anchor="middle" class="label" fill="#ffffff">d1</text>
+  <circle cx="250" cy="408" r="24" fill="#7c3aed" class="node"/><text x="250" y="414" text-anchor="middle" class="label" fill="#ffffff">d2</text>
+  <text x="216" y="382" text-anchor="middle" class="small greenText">fastest internal link in C<tspan baseline-shift="sub" font-size="10">j</tspan></text>
+  <!-- second fast pair -->
+  <line x1="444" y1="408" x2="513" y2="408" class="fast"/>
+  <circle cx="444" cy="408" r="24" fill="#2563eb" class="node"/><text x="444" y="414" text-anchor="middle" class="label" fill="#ffffff">d1'</text>
+  <circle cx="513" cy="408" r="24" fill="#2563eb" class="node"/><text x="513" y="414" text-anchor="middle" class="label" fill="#ffffff">d2'</text>
+  <text x="478" y="382" text-anchor="middle" class="small greenText">fastest internal link in C<tspan baseline-shift="sub" font-size="10">j'</tspan></text>
+
+  <g transform="translate(100 540)">
+    <rect width="495" height="76" rx="13" fill="#fff8e9" stroke="#e8d28f" stroke-width="2"/>
+    <text x="20" y="28" class="label" fill="#a46a14">OBSERVATION 1</text>
+    <text x="20" y="53" class="small ink">Data-parallel cost is mainly governed by the slowest bottleneck.</text>
+  </g>
+  <text x="100" y="668" class="body ink">FAST edge &#8800; current DP bottleneck</text>
+  <text x="100" y="692" class="small muted">Removing one endpoint often does not dramatically change DP cost.</text>
+
+  <!-- swap candidates -->
+  <g filter="url(#shadow)">
+    <rect x="650" y="210" width="300" height="430" rx="20" fill="#ffffff" stroke="#d7dfeb" stroke-width="2"/>
+  </g>
+  <text x="680" y="247" class="step muted">CANDIDATE SWAPS</text>
+  <text x="680" y="280" class="label ink">Exactly four possibilities</text>
+  <g transform="translate(680 320)">
+    <rect width="240" height="54" rx="10" fill="#edf9f3" stroke="#27a267" stroke-width="3"/><circle cx="25" cy="27" r="7" fill="#27a267"/><text x="132" y="35" text-anchor="middle" class="body greenText">d1 &#8596; d1'</text>
+    <rect y="68" width="240" height="54" rx="10" fill="#f4f6fa" stroke="#d7dfeb"/><text x="120" y="103" text-anchor="middle" class="body ink">d1 &#8596; d2'</text>
+    <rect y="136" width="240" height="54" rx="10" fill="#f4f6fa" stroke="#d7dfeb"/><text x="120" y="171" text-anchor="middle" class="body ink">d2 &#8596; d1'</text>
+    <rect y="204" width="240" height="54" rx="10" fill="#f4f6fa" stroke="#d7dfeb"/><text x="120" y="239" text-anchor="middle" class="body ink">d2 &#8596; d2'</text>
+  </g>
+  <path d="M 920 347 H 972" stroke="#27a267" stroke-width="3" fill="none" marker-end="url(#arrow-green)"/>
+  <text x="946" y="335" text-anchor="middle" class="tiny greenText">apply</text>
+
+  <!-- after section -->
+  <g filter="url(#shadow)">
+    <rect x="975" y="210" width="555" height="430" rx="20" fill="url(#afterBg)" stroke="#b5dfc7" stroke-width="2"/>
+  </g>
+  <text x="1005" y="247" class="step muted">AFTER: d1 &#8596; d1'</text>
+  <text x="1005" y="280" class="label ink">A fast internal link becomes a cross-group link</text>
+  <rect x="1005" y="313" width="232" height="196" rx="16" fill="#faf8ff" class="partition"/>
+  <rect x="1268" y="313" width="232" height="196" rx="16" fill="#f5f8ff" class="partition"/>
+  <text x="1027" y="345" class="label" fill="#7c3aed">C<tspan baseline-shift="sub" font-size="11">j</tspan></text>
+  <text x="1290" y="345" class="label" fill="#2563eb">C<tspan baseline-shift="sub" font-size="11">j'</tspan></text>
+  <!-- after nodes -->
+  <line x1="1086" y1="408" x2="1155" y2="408" class="fastAfter"/>
+  <circle cx="1086" cy="408" r="24" fill="#2563eb" class="node"/><text x="1086" y="414" text-anchor="middle" class="label" fill="#ffffff">d1'</text>
+  <circle cx="1155" cy="408" r="24" fill="#7c3aed" class="node"/><text x="1155" y="414" text-anchor="middle" class="label" fill="#ffffff">d2</text>
+  <line x1="1349" y1="408" x2="1418" y2="408" class="fastAfter"/>
+  <circle cx="1349" cy="408" r="24" fill="#2563eb" class="node"/><text x="1349" y="414" text-anchor="middle" class="label" fill="#ffffff">d1</text>
+  <circle cx="1418" cy="408" r="24" fill="#2563eb" class="node"/><text x="1418" y="414" text-anchor="middle" class="label" fill="#ffffff">d2'</text>
+  <!-- cross matching lines -->
+  <path d="M 1155 408 C 1195 365 1305 365 1349 408" class="fastAfter"/>
+  <path d="M 1086 408 C 1170 490 1330 490 1418 408" class="fastAfter"/>
+  <text x="1250" y="382" text-anchor="middle" class="small greenText">pipeline matching chooses fast links</text>
+  <text x="1005" y="544" class="small muted">d2 remains in C<tspan baseline-shift="sub" font-size="10">j</tspan>; d1 moves to C<tspan baseline-shift="sub" font-size="10">j'</tspan>.</text>
+  <g transform="translate(1005 566)">
+    <rect width="495" height="50" rx="11" fill="#edf9f3" stroke="#b5dfc7"/>
+    <text x="20" y="31" class="label greenText">Fast internal DP edge</text>
+    <text x="233" y="31" class="body greenText">&#8594;</text>
+    <text x="260" y="31" class="label greenText">fast candidate PP matching edge</text>
+  </g>
+
+  <!-- gain band -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="730" width="1460" height="104" rx="18" fill="#ffffff" stroke="#d7dfeb" stroke-width="2"/>
+  </g>
+  <text x="100" y="765" class="step muted">GAIN INTUITION</text>
+  <text x="100" y="798" class="body ink">GAIN &#8776; expected pipeline cost BEFORE</text>
+  <text x="495" y="798" class="body" fill="#27a267">- fast-link pipeline cost AFTER</text>
+  <path d="M 405 788 H 470" stroke="#27a267" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <rect x="760" y="752" width="732" height="64" rx="12" fill="#f9fbff" stroke="#9fb5ef" stroke-width="2"/>
+  <text x="782" y="779" class="label" fill="#2f5eff">GAIN((d,Cj) &#8596; (d',Cj'))</text>
+  <text x="782" y="802" class="small ink">= avg cross-group weight - fast internal weight + corresponding term for d1'</text>
+
+  <!-- formula callout -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="850" width="1460" height="43" rx="10" fill="#eef3ff" stroke="#c7d3f5" stroke-width="2"/>
+  </g>
+  <text x="95" y="878" class="small ink">GAIN((d,Cj) &#8596; (d',Cj')) = (1/|Cj'|) &#8721;d''&#8712;Cj' w<tspan baseline-shift="sub" font-size="10">d1,d''</tspan> - w<tspan baseline-shift="sub" font-size="10">d1,d2</tspan> + (1/|Cj|) &#8721;d''&#8712;Cj w<tspan baseline-shift="sub" font-size="10">d1',d''</tspan> - w<tspan baseline-shift="sub" font-size="10">d1',d2'</tspan></text>
+</svg>

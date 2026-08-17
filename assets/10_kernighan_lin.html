@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual 10 - Kernighan-Lin Local Search</title>
+<style>
+html,body{margin:0;min-height:100%;background:#e5ebf4;color:#172033;font-family:Arial,Helvetica,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;padding:10px;box-sizing:border-box}
+#stage{width:min(1600px,100%);aspect-ratio:16/9;position:relative}
+#stage svg{display:block;width:100%;height:auto}
+.controls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0 0;padding:7px 9px;background:rgba(247,249,252,.96);border:1px solid #c9d4e3;border-radius:10px;box-shadow:0 3px 12px rgba(24,36,63,.10);font-size:13px}
+.controls button{font:500 13px Arial,Helvetica,sans-serif;color:#172033;background:#f7f9fc;border:1px solid #b6c2d4;border-radius:6px;padding:5px 9px;cursor:pointer}
+.controls button:hover,.controls button:focus-visible{border-color:#2f5eff;outline:2px solid #b8c8ff;outline-offset:1px}
+.controls button[aria-pressed="true"]{background:#eef3ff;border-color:#2f5eff}
+#step-readout{min-width:78px;text-align:center;color:#5e6b85;font-variant-numeric:tabular-nums}
+#viz .motion-note{font:500 15px Arial,Helvetica,sans-serif;fill:#2f5eff}
+#viz .body10{font:400 14px Arial,Helvetica,sans-serif;fill:#18824f}
+#viz .swap-label{font:500 16px Arial,Helvetica,sans-serif;fill:#172033}
+#viz .active-step{filter:url(#shadow)}
+.motion-reduced #viz *{transition:none!important;animation:none!important}
+@media (max-width:600px){.controls{font-size:12px}.controls button{font-size:12px;padding:5px 7px}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Animated Visual 10: Kernighan-Lin Local Search"></main>
+<nav class="controls" aria-label="Presentation controls">
+<button type="button" id="previous">Previous</button>
+<button type="button" id="next">Next</button>
+<button type="button" id="play" aria-pressed="false">Play</button>
+<button type="button" id="reset">Reset</button>
+<button type="button" id="complete">Show Complete View</button>
+<span id="step-readout" aria-live="polite">Step 1 / 10</span>
+</nav>
+<script>
+const stage = document.getElementById("stage");
+const markup = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1600\" height=\"900\" viewBox=\"0 0 1600 900\" role=\"img\" aria-labelledby=\"title desc\">\n  <title id=\"title\">Existing Local Search: Kernighan-Lin (KL)</title>\n  <desc id=\"desc\">Two graph partitions show a candidate node swap. The KL gain uses internal and external edge weights, followed by a warning that the paper optimizes a richer communication objective.</desc>\n  <defs>\n    <filter id=\"shadow\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"5\" stdDeviation=\"7\" flood-color=\"#18243f\" flood-opacity=\"0.12\"/></filter>\n    <marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#64718a\"/></marker>\n    <marker id=\"arrow-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#d45161\"/></marker>\n    <style>\n      .bg { fill:#f7f9fc; }\n      .ink { fill:#172033; }\n      .muted { fill:#5e6b85; }\n      .soft { fill:#ffffff; stroke:#d7dfeb; stroke-width:2; }\n      .title { font:500 32px Arial, Helvetica, sans-serif; }\n      .subtitle { font:400 18px Arial, Helvetica, sans-serif; }\n      .label { font:500 15px Arial, Helvetica, sans-serif; letter-spacing:.35px; }\n      .body { font:400 17px Arial, Helvetica, sans-serif; }\n      .small { font:400 14px Arial, Helvetica, sans-serif; }\n      .tiny { font:500 12px Arial, Helvetica, sans-serif; letter-spacing:.5px; }\n      .step { font:500 13px Arial, Helvetica, sans-serif; letter-spacing:1.2px; }\n      .node { stroke:#ffffff; stroke-width:3; }\n      .internal { fill:none; stroke:#66728a; stroke-width:3; }\n      .external { fill:none; stroke:#9aa6b8; stroke-width:2.5; stroke-dasharray:7 6; }\n      .groupA { fill:#7c3aed; }\n      .groupB { fill:#2563eb; }\n      .highlight { fill:#edf9f3; stroke:#27a267; stroke-width:3; }\n    </style>\n  </defs>\n\n  <rect class=\"bg\" width=\"1600\" height=\"900\"/>\n  <text x=\"70\" y=\"68\" class=\"title ink\">Existing Local Search: Kernighan-Lin (KL)</text>\n  <text x=\"70\" y=\"101\" class=\"subtitle muted\">KL chooses node swaps using internal and external graph-edge weights.</text>\n  <text x=\"1530\" y=\"68\" text-anchor=\"end\" class=\"tiny muted\">VISUAL 10</text>\n  <g transform=\"translate(70 128)\">\n    <rect width=\"1460\" height=\"48\" rx=\"12\" fill=\"#eef3ff\" stroke=\"#c7d3f5\" stroke-width=\"2\"/>\n    <text x=\"24\" y=\"31\" class=\"label\" fill=\"#2f5eff\">STANDARD PARTITIONING HEURISTIC</text>\n    <text x=\"1380\" y=\"31\" text-anchor=\"end\" class=\"small muted\">candidate improvement, not a guarantee of global optimality</text>\n  </g>\n\n  <!-- left: partition cards -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"70\" y=\"210\" width=\"450\" height=\"420\" rx=\"20\" class=\"soft\"/>\n  </g>\n  <text x=\"98\" y=\"245\" class=\"step muted\">CANDIDATE SWAP</text>\n  <text x=\"98\" y=\"275\" class=\"label ink\">Two balanced partitions</text>\n  <g>\n    <rect x=\"98\" y=\"304\" width=\"175\" height=\"242\" rx=\"15\" fill=\"#faf8ff\" stroke=\"#cdbcf6\" stroke-width=\"2\"/>\n    <rect x=\"317\" y=\"304\" width=\"175\" height=\"242\" rx=\"15\" fill=\"#f5f8ff\" stroke=\"#b9cbfb\" stroke-width=\"2\"/>\n    <text x=\"120\" y=\"337\" class=\"label\" fill=\"#7c3aed\">C<tspan baseline-shift=\"sub\" font-size=\"11\">j</tspan></text>\n    <text x=\"339\" y=\"337\" class=\"label\" fill=\"#2563eb\">C<tspan baseline-shift=\"sub\" font-size=\"11\">j'</tspan></text>\n\n    <!-- internal edges -->\n    <path d=\"M 156 392 L 156 472 M 156 392 L 212 472 M 156 472 L 212 472\" class=\"internal\"/>\n    <path d=\"M 375 392 L 375 472 M 375 392 L 431 472 M 375 472 L 431 472\" class=\"internal\"/>\n    <!-- cross edges -->\n    <path d=\"M 188 392 C 235 358 322 358 375 392\" class=\"external\"/>\n    <path d=\"M 212 472 C 250 515 330 515 407 472\" class=\"external\"/>\n\n    <circle cx=\"156\" cy=\"392\" r=\"22\" class=\"highlight\"/><text x=\"156\" y=\"398\" text-anchor=\"middle\" class=\"label ink\">d</text>\n    <circle cx=\"156\" cy=\"472\" r=\"22\" fill=\"#7c3aed\" class=\"node\"/><text x=\"156\" y=\"478\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">a</text>\n    <circle cx=\"212\" cy=\"472\" r=\"22\" fill=\"#7c3aed\" class=\"node\"/><text x=\"212\" y=\"478\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">b</text>\n    <circle cx=\"375\" cy=\"392\" r=\"22\" class=\"highlight\"/><text x=\"375\" y=\"398\" text-anchor=\"middle\" class=\"label ink\">d'</text>\n    <circle cx=\"375\" cy=\"472\" r=\"22\" fill=\"#2563eb\" class=\"node\"/><text x=\"375\" y=\"478\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">c</text>\n    <circle cx=\"431\" cy=\"472\" r=\"22\" fill=\"#2563eb\" class=\"node\"/><text x=\"431\" y=\"478\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">e</text>\n    <text x=\"110\" y=\"583\" class=\"small muted\">internal edges: within a partition</text>\n    <line x1=\"112\" y1=\"600\" x2=\"154\" y2=\"600\" class=\"internal\"/>\n    <text x=\"165\" y=\"605\" class=\"small muted\">external edges: across partitions</text>\n    <line x1=\"380\" y1=\"600\" x2=\"422\" y2=\"600\" class=\"external\"/>\n  </g>\n  <path d=\"M 262 392 C 283 370 301 370 323 392\" fill=\"none\" stroke=\"#27a267\" stroke-width=\"3\" marker-end=\"url(#arrow)\"/>\n  <text x=\"293\" y=\"360\" text-anchor=\"middle\" class=\"label\" fill=\"#27a267\">d &#8596; d'</text>\n  <text x=\"98\" y=\"670\" class=\"small muted\">d &#8712; C<tspan baseline-shift=\"sub\" font-size=\"10\">j</tspan> &#160;&#160;&#160; d' &#8712; C<tspan baseline-shift=\"sub\" font-size=\"10\">j'</tspan></text>\n\n  <!-- center: definitions and formula -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"560\" y=\"210\" width=\"505\" height=\"420\" rx=\"20\" class=\"soft\"/>\n  </g>\n  <text x=\"590\" y=\"245\" class=\"step muted\">KL GAIN FUNCTION</text>\n  <text x=\"590\" y=\"275\" class=\"label ink\">Internal versus external weight</text>\n  <g transform=\"translate(590 300)\">\n    <rect width=\"205\" height=\"88\" rx=\"12\" fill=\"#f3efff\" stroke=\"#d4c7fa\"/>\n    <text x=\"20\" y=\"31\" class=\"label\" fill=\"#7c3aed\">E<tspan baseline-shift=\"sub\" font-size=\"11\">d</tspan></text>\n    <text x=\"61\" y=\"31\" class=\"small muted\">external weight</text>\n    <text x=\"20\" y=\"59\" class=\"small muted\">total w<tspan baseline-shift=\"sub\" font-size=\"10\">d,i</tspan> to C<tspan baseline-shift=\"sub\" font-size=\"10\">j'</tspan></text>\n    <rect x=\"225\" width=\"205\" height=\"88\" rx=\"12\" fill=\"#f3efff\" stroke=\"#d4c7fa\"/>\n    <text x=\"245\" y=\"31\" class=\"label\" fill=\"#7c3aed\">I<tspan baseline-shift=\"sub\" font-size=\"11\">d</tspan></text>\n    <text x=\"286\" y=\"31\" class=\"small muted\">internal weight</text>\n    <text x=\"245\" y=\"59\" class=\"small muted\">total w<tspan baseline-shift=\"sub\" font-size=\"10\">d,i</tspan> to C<tspan baseline-shift=\"sub\" font-size=\"10\">j</tspan></text>\n  </g>\n  <g transform=\"translate(590 410)\">\n    <rect width=\"445\" height=\"126\" rx=\"14\" fill=\"#f9fbff\" stroke=\"#9fb5ef\" stroke-width=\"2\"/>\n    <text x=\"222\" y=\"31\" text-anchor=\"middle\" class=\"label\" fill=\"#2f5eff\">GAIN_KL</text>\n    <text x=\"222\" y=\"70\" text-anchor=\"middle\" class=\"body ink\">= (E<tspan baseline-shift=\"sub\" font-size=\"12\">d</tspan> - I<tspan baseline-shift=\"sub\" font-size=\"12\">d</tspan>) + (E<tspan baseline-shift=\"sub\" font-size=\"12\">d'</tspan> - I<tspan baseline-shift=\"sub\" font-size=\"12\">d'</tspan>)</text>\n    <text x=\"222\" y=\"101\" text-anchor=\"middle\" class=\"body ink\">- 2 w<tspan baseline-shift=\"sub\" font-size=\"12\">d,d'</tspan></text>\n  </g>\n  <g transform=\"translate(590 558)\">\n    <circle cx=\"15\" cy=\"15\" r=\"14\" fill=\"#fff2df\" stroke=\"#e6bd78\" stroke-width=\"2\"/>\n    <text x=\"15\" y=\"21\" text-anchor=\"middle\" class=\"label\" fill=\"#a46a14\">2</text>\n    <text x=\"42\" y=\"11\" class=\"small ink\">The edge d &#8596; d' is counted twice,</text>\n    <text x=\"42\" y=\"32\" class=\"small muted\">but remains cross-partition after the swap.</text>\n  </g>\n  <text x=\"590\" y=\"603\" class=\"small\" fill=\"#d45161\">subtract 2 w<tspan baseline-shift=\"sub\" font-size=\"10\">d,d'</tspan> to correct the double count</text>\n\n  <!-- right: warning and misalignment -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"1105\" y=\"210\" width=\"425\" height=\"420\" rx=\"20\" class=\"soft\"/>\n  </g>\n  <text x=\"1135\" y=\"245\" class=\"step muted\">WHAT KL IS MISSING</text>\n  <text x=\"1135\" y=\"280\" class=\"label ink\">High positive KL gain</text>\n  <path d=\"M 1140 310 H 1460\" stroke=\"#27a267\" stroke-width=\"4\" marker-end=\"url(#arrow)\"/>\n  <text x=\"1135\" y=\"345\" class=\"body\" fill=\"#27a267\">attractive swap for ordinary</text>\n  <text x=\"1135\" y=\"368\" class=\"body\" fill=\"#27a267\">graph partitioning</text>\n\n  <rect x=\"1135\" y=\"395\" width=\"365\" height=\"62\" rx=\"11\" fill=\"#fff0f1\" stroke=\"#eba7af\" stroke-width=\"2\"/>\n  <text x=\"1155\" y=\"420\" class=\"label\" fill=\"#c33e50\">BUT</text>\n  <text x=\"1205\" y=\"420\" class=\"small ink\">this paper's true objective is not</text>\n  <text x=\"1155\" y=\"443\" class=\"small ink\">ordinary edge-cut cost.</text>\n\n  <g transform=\"translate(1135 476)\">\n    <rect width=\"365\" height=\"37\" rx=\"8\" fill=\"#f4f6fa\" stroke=\"#d7dfeb\"/><text x=\"18\" y=\"25\" class=\"label ink\">DATAP-COST</text><text x=\"330\" y=\"25\" text-anchor=\"end\" class=\"small muted\">bottleneck max</text>\n    <rect y=\"48\" width=\"365\" height=\"85\" rx=\"8\" fill=\"#f4f6fa\" stroke=\"#d7dfeb\"/><text x=\"18\" y=\"73\" class=\"label ink\">PIPELINEP-COST</text><text x=\"18\" y=\"97\" class=\"small muted\">perfect matching + bottleneck max</text><text x=\"18\" y=\"119\" class=\"small muted\">+ open-loop TSP</text>\n  </g>\n  <text x=\"1135\" y=\"612\" class=\"label\" fill=\"#d45161\">High GAIN_KL &#8800; necessarily lower COMM-COST</text>\n\n  <!-- footer -->\n  <line x1=\"70\" y1=\"718\" x2=\"1530\" y2=\"718\" stroke=\"#d7dfeb\" stroke-width=\"2\"/>\n  <g transform=\"translate(70 748)\">\n    <rect width=\"1460\" height=\"78\" rx=\"15\" fill=\"#fdf7e8\" stroke=\"#e9d394\" stroke-width=\"2\"/>\n    <text x=\"28\" y=\"32\" class=\"label\" fill=\"#a46a14\">Key takeaway:</text>\n    <text x=\"173\" y=\"32\" class=\"body ink\">KL optimizes a generic graph-partition objective,</text>\n    <text x=\"173\" y=\"57\" class=\"body ink\">which is poorly aligned with this paper's communication model.</text>\n  </g>\n  <g transform=\"translate(95 865)\">\n    <circle cx=\"8\" cy=\"0\" r=\"6\" fill=\"#7c3aed\"/><text x=\"22\" y=\"5\" class=\"small muted\">C<tspan baseline-shift=\"sub\" font-size=\"9\">j</tspan></text>\n    <circle cx=\"77\" cy=\"0\" r=\"6\" fill=\"#2563eb\"/><text x=\"91\" y=\"5\" class=\"small muted\">C<tspan baseline-shift=\"sub\" font-size=\"9\">j'</tspan></text>\n    <line x1=\"150\" y1=\"0\" x2=\"190\" y2=\"0\" class=\"internal\"/><text x=\"202\" y=\"5\" class=\"small muted\">internal</text>\n    <line x1=\"275\" y1=\"0\" x2=\"315\" y2=\"0\" class=\"external\"/><text x=\"327\" y=\"5\" class=\"small muted\">external</text>\n  </g>\n</svg>\n\r\n";
+stage.innerHTML = markup.replace("<svg ", "<svg id=\"viz\" ");
+const svg = document.getElementById("viz");
+svg.insertAdjacentHTML("beforeend", `
+  <g id="motion-10" pointer-events="none">
+    <g id="focus10" opacity="0">
+      <circle cx="156" cy="392" r="32" fill="none" stroke="#27a267" stroke-width="4"/>
+      <circle cx="375" cy="392" r="32" fill="none" stroke="#27a267" stroke-width="4"/>
+      <text x="156" y="352" class="motion-note" text-anchor="middle">d</text><text x="375" y="352" class="motion-note" text-anchor="middle">d'</text>
+    </g>
+    <g id="internal10" opacity="0">
+      <path d="M 156 392 L 156 472 M 156 392 L 212 472" fill="none" stroke="#27a267" stroke-width="6" stroke-linecap="round"/>
+      <text x="118" y="432" class="motion-note">I_d</text>
+    </g>
+    <g id="external10" opacity="0">
+      <path d="M 188 392 C 235 358 322 358 375 392" fill="none" stroke="#d45161" stroke-width="5" stroke-dasharray="8 5"/>
+      <path d="M 212 472 C 250 515 330 515 407 472" fill="none" stroke="#d45161" stroke-width="5" stroke-dasharray="8 5"/>
+      <text x="232" y="350" class="motion-note" fill="#d45161">E_d</text>
+    </g>
+    <g id="repeat10" opacity="0">
+      <path d="M 375 392 L 375 472 M 375 392 L 431 472" fill="none" stroke="#27a267" stroke-width="6" stroke-linecap="round"/>
+      <path d="M 188 392 C 235 358 322 358 375 392" fill="none" stroke="#d45161" stroke-width="5" stroke-dasharray="8 5"/>
+      <text x="405" y="432" class="motion-note">I_d' + E_d'</text>
+    </g>
+    <g id="formula10" opacity="0">
+      <rect x="681" y="448" width="160" height="38" rx="9" fill="none" stroke="#2f5eff" stroke-width="4"/>
+      <rect x="842" y="448" width="160" height="38" rx="9" fill="none" stroke="#27a267" stroke-width="4"/>
+      <text x="760" y="438" class="motion-note" text-anchor="middle">external - internal</text>
+      <text x="922" y="438" class="motion-note" text-anchor="middle">for d'</text>
+    </g>
+    <g id="double10" opacity="0">
+      <path d="M 188 392 C 235 328 330 328 375 392" fill="none" stroke="#d45161" stroke-width="4" marker-end="url(#arrow-red)"/>
+      <path d="M 375 392 C 330 456 235 456 188 392" fill="none" stroke="#d45161" stroke-width="4" marker-end="url(#arrow-red)"/>
+      <text x="282" y="318" class="motion-note" fill="#d45161" text-anchor="middle">count 1</text>
+      <text x="282" y="476" class="motion-note" fill="#d45161" text-anchor="middle">count 2</text>
+      <rect x="809" y="493" width="98" height="33" rx="8" fill="#fff0f1" stroke="#d45161" stroke-width="3"/>
+      <text x="858" y="516" class="motion-note" fill="#d45161" text-anchor="middle">-2 w_d,d'</text>
+    </g>
+    <g id="swap10" opacity="0">
+      <g id="swap-d10" transform="translate(0 0)">
+        <circle cx="156" cy="392" r="22" fill="#ffffff" stroke="#7c3aed" stroke-width="4"/><text x="156" y="398" class="swap-label" text-anchor="middle">d</text>
+      </g>
+      <g id="swap-dp10" transform="translate(0 0)">
+        <circle cx="375" cy="392" r="22" fill="#ffffff" stroke="#2563eb" stroke-width="4"/><text x="375" y="398" class="swap-label" text-anchor="middle">d'</text>
+      </g>
+      <text x="264" y="540" class="motion-note" text-anchor="middle">actual swap</text>
+    </g>
+    <g id="positive10" opacity="0">
+      <rect x="1100" y="650" width="410" height="70" rx="12" fill="#edf9f3" stroke="#27a267" stroke-width="3"/>
+      <text x="1120" y="679" class="motion-note" fill="#18824f">GAIN_KL &gt; 0</text>
+      <text x="1120" y="702" class="body10">looks good for ordinary graph partitioning</text>
+    </g>
+    <g id="objective10" opacity="0">
+      <path d="M 1050 430 C 1070 430 1085 430 1100 430" fill="none" stroke="#d45161" stroke-width="3" marker-end="url(#arrow-red)"/>
+      <text x="1085" y="410" class="motion-note" fill="#d45161" text-anchor="middle">but not aligned</text>
+      <text x="1315" y="735" class="motion-note" fill="#d45161" text-anchor="middle">High GAIN_KL &#8800; necessarily lower COMM-COST</text>
+    </g>
+  </g>`);
+const cards = Array.from(svg.querySelectorAll('g[filter="url(#shadow)"]'));
+const centerDefs = svg.querySelector('g[transform="translate(590 300)"]');
+const formulaGroup = svg.querySelector('g[transform="translate(590 410)"]');
+const explanationGroup = svg.querySelector('g[transform="translate(590 558)"]');
+const explainText = svg.querySelector('text[x="590"][y="603"]');
+const footer = svg.querySelector('g[transform="translate(70 748)"]');
+const legend = svg.querySelector('g[transform="translate(95 865)"]');
+const focus = document.getElementById("focus10");
+const internal = document.getElementById("internal10");
+const external = document.getElementById("external10");
+const repeat = document.getElementById("repeat10");
+const formula = document.getElementById("formula10");
+const doubleCount = document.getElementById("double10");
+const swap = document.getElementById("swap10");
+const swapD = document.getElementById("swap-d10");
+const swapDp = document.getElementById("swap-dp10");
+const positive = document.getElementById("positive10");
+const objective = document.getElementById("objective10");
+const baseHighlightNodes = Array.from(svg.querySelectorAll("circle.highlight"));
+const baseHighlightLabels = Array.from(svg.querySelectorAll('text[x="156"][y="398"], text[x="375"][y="398"]'));
+const stepReadout = document.getElementById("step-readout");
+const playButton = document.getElementById("play");
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduced) document.documentElement.classList.add("motion-reduced");
+let step = 0;
+let playing = false;
+let timer = null;
+const maxStep = 9;
+const setOpacity = (el, value) => { if (el) el.style.opacity = value; };
+function render10(nextStep) {
+  step = Math.max(0, Math.min(maxStep, nextStep));
+  stepReadout.textContent = "Step " + (step + 1) + " / 10";
+  setOpacity(cards[0], 1);
+  setOpacity(cards[1], step >= 2 ? 1 : 0.1);
+  setOpacity(cards[2], step >= 9 ? 1 : 0.1);
+  setOpacity(centerDefs, step >= 2 ? 1 : 0);
+  setOpacity(formulaGroup, step >= 6 ? 1 : 0);
+  setOpacity(explanationGroup, step >= 7 ? 1 : 0);
+  setOpacity(explainText, step >= 7 ? 1 : 0);
+  setOpacity(footer, step >= 9 ? 1 : 0);
+  setOpacity(legend, step >= 9 ? 1 : 0);
+  setOpacity(focus, step >= 1 ? 1 : 0);
+  setOpacity(internal, step >= 2 ? 1 : 0);
+  setOpacity(external, step >= 3 ? 1 : 0);
+  setOpacity(repeat, step >= 4 ? 1 : 0);
+  setOpacity(formula, step >= 5 ? 1 : 0);
+  setOpacity(doubleCount, step === 6 ? 1 : 0);
+  setOpacity(swap, step >= 7 ? 1 : 0);
+  setOpacity(positive, step >= 8 ? 1 : 0);
+  setOpacity(objective, step >= 9 ? 1 : 0);
+  baseHighlightNodes.forEach(node => node.style.opacity = step >= 7 ? 0 : 1);
+  baseHighlightLabels.forEach(label => label.style.opacity = step >= 7 ? 0 : 1);
+  if (step < 7) {
+    swapD.setAttribute("transform", "translate(0 0)");
+    swapDp.setAttribute("transform", "translate(0 0)");
+  } else {
+    requestAnimationFrame(() => {
+      swapD.setAttribute("transform", "translate(219 0)");
+      swapDp.setAttribute("transform", "translate(-219 0)");
+    });
+  }
+  document.querySelectorAll(".active-step").forEach(el => el.classList.remove("active-step"));
+  if (cards[Math.min(2, Math.floor(step / 3))]) cards[Math.min(2, Math.floor(step / 3))].classList.add("active-step");
+}
+function pause10(){ playing=false; clearInterval(timer); timer=null; playButton.textContent="Play"; playButton.setAttribute("aria-pressed","false"); }
+function next10(){ if(step<maxStep) render10(step+1); else pause10(); }
+function previous10(){ pause10(); render10(step-1); }
+function play10(){ if(playing){pause10();return;} if(step===maxStep) render10(0); playing=true; playButton.textContent="Pause"; playButton.setAttribute("aria-pressed","true"); timer=setInterval(()=>{if(step<maxStep)next10();else pause10();},reduced?300:3000); }
+document.getElementById("previous").addEventListener("click",previous10);
+document.getElementById("next").addEventListener("click",next10);
+document.getElementById("play").addEventListener("click",play10);
+document.getElementById("reset").addEventListener("click",()=>{pause10();render10(0);});
+document.getElementById("complete").addEventListener("click",()=>{pause10();render10(maxStep);});
+document.addEventListener("keydown",event=>{if(event.target.matches("input, textarea, select"))return;if(event.key==="ArrowRight"){event.preventDefault();next10();}if(event.key==="ArrowLeft"){event.preventDefault();previous10();}if(event.key===" "){event.preventDefault();play10();}if(event.key.toLowerCase()==="r"){event.preventDefault();pause10();render10(0);}});
+render10(0);
+</script>
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  if (!doc.documentElement || doc.documentElement.dataset.masterBridge === "1") return;
+  doc.documentElement.dataset.masterBridge = "1";
+  var style = doc.createElement("style");
+  style.textContent = "[role=\"toolbar\"], .toolbar, .controls, .controlbar { display:none !important; } html,body { overflow:hidden !important; } body { margin:0 !important; padding:0 !important; }";
+  (doc.head || doc.documentElement).appendChild(style);
+  function progress() {
+    var text = doc.body ? doc.body.textContent : "";
+    var match = text.match(/\bStep\s+(\d+)\s*\/\s*(\d+)\b/i);
+    return match ? { current: Number(match[1]), max: Number(match[2]) } : { current: 1, max: 1 };
+  }
+  function findButton(direction) {
+    var wanted = direction > 0 ? /^next$/i : /^(previous|prev)$/i;
+    return Array.from(doc.querySelectorAll("button")).find(function (button) { return wanted.test(button.textContent.trim()); });
+  }
+  var lastReveal = 0;
+  doc.addEventListener("pointermove", function () {
+    var now = Date.now();
+    if (now - lastReveal > 250) {
+      lastReveal = now;
+      window.parent.postMessage({ source: "master-presentation", type: "reveal" }, "*");
+    }
+  }, { passive: true });
+  doc.addEventListener("keydown", function (event) {
+    if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+    var key = event.key;
+    if (key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "overview" }, "*");
+      return;
+    }
+    if (key.toLowerCase() === "f") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "fullscreen" }, "*");
+      return;
+    }
+    var direction = key === "ArrowRight" || key === "PageDown" ? 1 : key === "ArrowLeft" || key === "PageUp" ? -1 : 0;
+    if (!direction) return;
+    var state = progress();
+    var boundary = direction > 0 ? state.current >= state.max : state.current <= 1;
+    if (event.shiftKey || boundary) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "move", direction: direction, force: event.shiftKey }, "*");
+    } else if (key === "PageDown" || key === "PageUp") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var button = findButton(direction);
+      if (button) button.click();
+    }
+  }, true);
+})();
+</script>
+</body>
+</html>

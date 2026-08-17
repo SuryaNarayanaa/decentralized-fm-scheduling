@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13 Evaluation Summary - Animated Visual</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#070d19}body{display:grid;place-items:center;padding:18px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#e6edf7}.frame{width:min(1600px,100vw)}.stage{width:100%;aspect-ratio:16/9;overflow:hidden;background:#0a1020;box-shadow:0 24px 70px rgba(0,0,0,.35)}.stage>svg{display:block;width:100%;height:100%}.controlbar{margin-top:10px;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;padding:8px 10px;background:rgba(17,31,51,.96);border:1px solid #29425f;border-radius:12px}.controlbar button{appearance:none;border:1px solid #3b5875;color:#e6edf7;background:#14263d;border-radius:7px;padding:6px 10px;font:600 12px/1 Inter,system-ui,sans-serif;cursor:pointer}.controlbar button:hover,.controlbar button:focus-visible{border-color:#73dfe1;outline:2px solid rgba(115,223,225,.25);outline-offset:1px}.controlbar button.primary{border-color:#54d9dc;color:#aaf4f0;background:#173b49}.step{margin-right:auto;padding:0 8px;color:#a5b5ca;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.04em}.hint{width:100%;text-align:right;color:#7289a5;font-size:11px}#mask13,#motionCard13,#world13,#counter13,#ablation13,#slower13,#cases13,#final13,#case13-1,#case13-2,#case13-3,#case13-4,#case13-5{transition:opacity .8s ease,transform .45s ease}#counterValue13{font-variant-numeric:tabular-nums}@media(prefers-reduced-motion:reduce){#mask13,#motionCard13,#world13,#counter13,#ablation13,#slower13,#cases13,#final13,#case13-1,#case13-2,#case13-3,#case13-4,#case13-5{transition:none!important}}
+</style></head>
+<body><div class="frame"><div class="stage" aria-label="Animated evaluation summary visual"><svg id="visual13-svg" xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">What Did the Experiments Show?</title>
+  <desc id="desc">Quantitative evaluation summary for decentralized foundation-model training. The paper reports up to 4.8 times faster than prior state-of-the-art systems worldwide, up to 2.7 times speedup from scheduling versus random assignment, and only 1.7 to 3.5 times slower than data-center training despite up to 100 times slower networks.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1020"/>
+      <stop offset="1" stop-color="#0d1728"/>
+    </linearGradient>
+    <linearGradient id="cardA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173a4b"/>
+      <stop offset="1" stop-color="#102939"/>
+    </linearGradient>
+    <linearGradient id="cardB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#302a57"/>
+      <stop offset="1" stop-color="#1d2040"/>
+    </linearGradient>
+    <linearGradient id="cardC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c3428"/>
+      <stop offset="1" stop-color="#2f2425"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.22"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#76dfe2"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+      .title { fill: #f5f7fb; font-weight: 700; }
+      .body { fill: #e6edf7; font-weight: 500; }
+      .muted { fill: #a5b5ca; font-weight: 400; }
+      .dim { fill: #7289a5; font-weight: 500; }
+      .smallcaps { letter-spacing: 2px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <path d="M64 184 H1536" stroke="#263a55" stroke-width="1"/>
+  <rect x="64" y="52" width="7" height="91" rx="3.5" fill="#56d8db"/>
+
+  <text x="88" y="73" class="sans smallcaps" font-size="15" fill="#72dfe1">DECENTRALIZED TRAINING OF FOUNDATION MODELS</text>
+  <text x="88" y="121" class="sans title" font-size="46">What Did the Experiments Show?</text>
+  <text x="88" y="156" class="sans muted" font-size="20">The scheduler and system optimizations substantially improve decentralized foundation-model training.</text>
+
+  <!-- Three headline result cards -->
+  <rect x="64" y="205" width="472" height="248" rx="24" fill="url(#cardA)" stroke="#2c7180" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="64" y="205" width="472" height="7" rx="3.5" fill="#59dfe0"/>
+  <text x="94" y="243" class="sans smallcaps" font-size="12" fill="#8debed">END-TO-END • WORLDWIDE</text>
+  <text x="94" y="319" class="sans title" font-size="70">4.8×</text>
+  <text x="94" y="352" class="sans" font-size="24" fill="#91eeed" font-weight="700">faster</text>
+  <text x="94" y="384" class="sans body" font-size="16">Compared with prior state-of-the-art</text>
+  <text x="94" y="407" class="sans body" font-size="16">training systems in the worldwide</text>
+  <text x="94" y="430" class="sans body" font-size="16">geo-distributed setting.</text>
+  <text x="494" y="243" text-anchor="end" class="sans dim" font-size="12">PAPER-REPORTED</text>
+
+  <rect x="564" y="205" width="472" height="248" rx="24" fill="url(#cardB)" stroke="#695eb3" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="564" y="205" width="472" height="7" rx="3.5" fill="#aa95ff"/>
+  <text x="594" y="243" class="sans smallcaps" font-size="12" fill="#d0c5ff">SCHEDULER ABLATION</text>
+  <text x="594" y="319" class="sans title" font-size="70">2.7×</text>
+  <text x="594" y="352" class="sans" font-size="24" fill="#c9baff" font-weight="700">speedup</text>
+  <text x="594" y="384" class="sans body" font-size="16">With the proposed scheduler</text>
+  <text x="594" y="407" class="sans body" font-size="16">versus the same system using</text>
+  <text x="594" y="430" class="sans body" font-size="16">random assignment.</text>
+  <text x="994" y="243" text-anchor="end" class="sans dim" font-size="12">ABLATION</text>
+
+  <rect x="1064" y="205" width="472" height="248" rx="24" fill="url(#cardC)" stroke="#9a6b45" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="1064" y="205" width="472" height="7" rx="3.5" fill="#f0ac6c"/>
+  <text x="1094" y="243" class="sans smallcaps" font-size="12" fill="#ffd4a2">DECENTRALIZED VS. DATA CENTER</text>
+  <text x="1094" y="303" class="sans" font-size="24" fill="#ffd3a5" font-weight="700">only</text>
+  <text x="1094" y="358" class="sans title" font-size="57">1.7–3.5×</text>
+  <text x="1094" y="389" class="sans" font-size="22" fill="#ffc78f" font-weight="700">slower</text>
+  <text x="1094" y="416" class="sans body" font-size="15">than data-center training, despite</text>
+  <text x="1094" y="437" class="sans body" font-size="15">networks up to about 100× slower.</text>
+  <text x="1494" y="243" text-anchor="end" class="sans dim" font-size="12">WORLDWIDE CASE</text>
+
+  <!-- Scenario ladder -->
+  <rect x="64" y="482" width="860" height="236" rx="24" fill="#111f33" stroke="#29425f" stroke-width="1.5"/>
+  <text x="94" y="518" class="sans smallcaps" font-size="13" fill="#a9b9ce">SCENARIO LADDER • INCREASING COMMUNICATION HETEROGENEITY</text>
+  <text x="94" y="543" class="sans muted" font-size="14">The paper evaluates five increasingly difficult environments.</text>
+  <line x1="118" y1="613" x2="870" y2="613" stroke="#42627d" stroke-width="2" marker-end="url(#arrow)"/>
+  <g class="sans" font-size="12" font-weight="700" text-anchor="middle">
+    <circle cx="130" cy="613" r="17" fill="#263e55" stroke="#6f8da7"/>
+    <text x="130" y="617" fill="#dbe7f2">1</text>
+    <circle cx="315" cy="613" r="17" fill="#263e55" stroke="#6f8da7"/>
+    <text x="315" y="617" fill="#dbe7f2">2</text>
+    <circle cx="500" cy="613" r="17" fill="#263e55" stroke="#6f8da7"/>
+    <text x="500" y="617" fill="#dbe7f2">3</text>
+    <circle cx="685" cy="613" r="17" fill="#263e55" stroke="#6f8da7"/>
+    <text x="685" y="617" fill="#dbe7f2">4</text>
+    <circle cx="855" cy="613" r="23" fill="#17535a" stroke="#66e0df" stroke-width="2"/>
+    <text x="855" y="618" fill="#dfffff">5</text>
+  </g>
+  <g class="sans body" font-size="13" text-anchor="middle">
+    <text x="130" y="655">Data center</text><text x="130" y="675">on demand</text>
+    <text x="315" y="655">Data center</text><text x="315" y="675">spot instances</text>
+    <text x="500" y="655">Multiple</text><text x="500" y="675">data centers</text>
+    <text x="685" y="655">Regional</text><text x="685" y="675">geo-distributed</text>
+    <text x="855" y="655" fill="#85efed" font-weight="700">Worldwide</text><text x="855" y="675" fill="#85efed" font-weight="700">geo-distributed</text>
+  </g>
+  <text x="855" y="704" text-anchor="middle" class="sans" font-size="11" fill="#ffcf91" font-weight="700">HARDEST CASE</text>
+
+  <!-- Qualitative comparisons -->
+  <rect x="952" y="482" width="584" height="236" rx="24" fill="#111f33" stroke="#29425f" stroke-width="1.5"/>
+  <text x="982" y="518" class="sans smallcaps" font-size="13" fill="#a9b9ce">WHAT CHANGES AS LINKS GET HARDER?</text>
+  <text x="982" y="552" class="sans body" font-size="17">Higher communication heterogeneity</text>
+  <path d="M1255 546 H1305" stroke="#73dfe1" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="1318" y="552" class="sans" font-size="14" fill="#8debed" font-weight="700">scheduling matters more</text>
+  <line x1="982" y1="572" x2="1506" y2="572" stroke="#29425f"/>
+  <g class="sans">
+    <circle cx="1002" cy="603" r="6" fill="#7d91a7"/><text x="1022" y="608" class="body" font-size="16">Megatron</text><text x="1225" y="608" class="dim" font-size="13">data-center baseline</text>
+    <circle cx="1002" cy="638" r="6" fill="#7d91a7"/><text x="1022" y="643" class="body" font-size="16">DeepSpeed</text><text x="1225" y="643" class="dim" font-size="13">data-center baseline</text>
+    <circle cx="1002" cy="673" r="6" fill="#f0ac6c"/><text x="1022" y="678" class="body" font-size="16">Ours without scheduler</text><text x="1225" y="678" class="dim" font-size="13">random assignment</text>
+    <circle cx="1002" cy="708" r="6" fill="#69dfdf"/><text x="1022" y="713" class="body" font-size="16">Ours with scheduler</text><text x="1225" y="713" class="dim" font-size="13">communication-aware placement</text>
+  </g>
+  <text x="1498" y="520" text-anchor="end" class="sans dim" font-size="11">schematic labels, not exact measurements</text>
+
+  <!-- Comparison strip -->
+  <rect x="64" y="744" width="1472" height="64" rx="18" fill="#17253a" stroke="#304b68"/>
+  <g class="sans" font-size="15">
+    <text x="94" y="772" class="sans smallcaps" font-size="11" fill="#a9b9ce">ABLATIONS</text>
+    <text x="252" y="773" class="body">with scheduler</text><text x="391" y="773" fill="#80e5e3" font-size="20" font-weight="700">&gt;</text><text x="421" y="773" class="muted">random assignment</text>
+    <line x1="618" y1="758" x2="618" y2="793" stroke="#35516d"/>
+    <text x="650" y="773" class="body">proposed local search</text><text x="842" y="773" fill="#80e5e3" font-size="20" font-weight="700">&gt;</text><text x="872" y="773" class="muted">standard KL in estimated communication cost search</text>
+  </g>
+
+  <!-- Conclusion -->
+  <rect x="64" y="828" width="1472" height="48" rx="16" fill="#102d3b" stroke="#2d6b74"/>
+  <text x="88" y="857" class="sans" font-size="16" fill="#ddf8f7" font-weight="600">Careful tasklet placement + communication-aware scheduling + overlap can substantially narrow the gap between decentralized and data-center training.</text>
+  <text x="1490" y="857" text-anchor="end" class="sans" font-size="12" fill="#87dfe0">KEY TAKEAWAY</text>
+
+<g id="motion13" pointer-events="none">
+  <rect id="mask13" x="64" y="190" width="1472" height="690" fill="#0a1020" opacity="1"/>
+  <g id="motionCard13"><rect x="250" y="220" width="1100" height="450" rx="24" fill="#111f33" stroke="#29425f" stroke-width="1.5"/><rect x="250" y="220" width="1100" height="7" rx="3.5" fill="#56d8db"/></g>
+  <g id="world13">
+    <text x="800" y="292" text-anchor="middle" class="sans smallcaps" font-size="15" fill="#8debed">WORLDWIDE GEO-DISTRIBUTED SETTING</text><text x="800" y="326" text-anchor="middle" class="sans body" font-size="19">64 GPUs across 8 regions</text>
+    <g fill="none" stroke="#4b7b91" stroke-width="2"><path d="M565 470 C660 395 720 420 800 470 S942 520 1035 427"/><path d="M565 470 C675 500 748 500 800 470 S920 395 1035 427"/><path d="M625 390 C700 465 862 465 982 360"/></g>
+    <g class="sans" text-anchor="middle" font-size="12"><circle cx="565" cy="470" r="12" fill="#2a6977" stroke="#76dfe2"/><text x="565" y="504" fill="#a5b5ca">Oregon</text><circle cx="625" cy="390" r="12" fill="#2a6977" stroke="#76dfe2"/><text x="625" y="370" fill="#a5b5ca">Virginia</text><circle cx="800" cy="470" r="12" fill="#2a6977" stroke="#76dfe2"/><text x="800" y="504" fill="#a5b5ca">Tokyo</text><circle cx="982" cy="360" r="12" fill="#2a6977" stroke="#76dfe2"/><text x="982" y="340" fill="#a5b5ca">London</text><circle cx="1035" cy="427" r="12" fill="#2a6977" stroke="#76dfe2"/><text x="1035" y="461" fill="#a5b5ca">Frankfurt</text></g>
+  </g>
+  <g id="counter13" opacity="0"><text x="800" y="292" text-anchor="middle" class="sans smallcaps" font-size="15" fill="#8debed">END-TO-END RESULT • WORLDWIDE</text><text id="counterValue13" x="800" y="420" text-anchor="middle" class="sans title" font-size="112">1.0×</text><text x="800" y="466" text-anchor="middle" class="sans" font-size="27" fill="#91eeed" font-weight="700">faster than prior systems</text><text x="800" y="520" text-anchor="middle" class="sans muted" font-size="18">Up to 4.8× faster than prior systems</text></g>
+  <g id="ablation13" opacity="0"><text x="800" y="292" text-anchor="middle" class="sans smallcaps" font-size="15" fill="#cfc4ff">SCHEDULER ABLATION</text><text x="800" y="330" text-anchor="middle" class="sans muted" font-size="17">Same decentralized system, different assignment strategy</text><rect x="430" y="385" width="300" height="72" rx="14" fill="#25374d" stroke="#6f8da7"/><rect x="870" y="385" width="300" height="72" rx="14" fill="#302a57" stroke="#aa95ff"/><text x="580" y="415" text-anchor="middle" class="sans body" font-size="18" font-weight="700">without scheduler</text><text x="580" y="441" text-anchor="middle" class="sans muted" font-size="15">→ baseline</text><text x="1020" y="415" text-anchor="middle" class="sans body" font-size="18" font-weight="700">with scheduler</text><text x="1020" y="441" text-anchor="middle" class="sans" font-size="15" fill="#cfc4ff">→ 2.7× speedup</text><path d="M735 421 H865" stroke="#73dfe1" stroke-width="2" marker-end="url(#arrow)"/></g>
+  <g id="slower13" opacity="0"><text x="800" y="292" text-anchor="middle" class="sans smallcaps" font-size="15" fill="#ffd3a5">SEPARATE PERFORMANCE COMPARISON</text><text x="800" y="348" text-anchor="middle" class="sans body" font-size="22">Despite dramatically slower decentralized networking…</text><text x="800" y="468" text-anchor="middle" class="sans title" font-size="82">1.7× – 3.5×</text><text x="800" y="510" text-anchor="middle" class="sans" font-size="24" fill="#ffc78f" font-weight="700">slower than data-center reference performance</text><text x="800" y="560" text-anchor="middle" class="sans muted" font-size="15">This is a different comparison from the 4.8× worldwide speedup.</text></g>
+  <g id="cases13" opacity="0"><text x="800" y="292" text-anchor="middle" class="sans smallcaps" font-size="15" fill="#a9b9ce">SCENARIOS • INCREASING NETWORK HETEROGENEITY</text><text x="800" y="326" text-anchor="middle" class="sans muted" font-size="17">From data center on demand to worldwide geo-distributed</text><line x1="390" y1="535" x2="1210" y2="535" stroke="#42627d" stroke-width="2"/><g id="case13-1" class="sans" text-anchor="middle"><circle cx="390" cy="535" r="20" fill="#263e55" stroke="#6f8da7"/><text x="390" y="540" font-size="12" fill="#dbe7f2">1</text><text x="390" y="580" font-size="13" fill="#e6edf7">Data center</text><text x="390" y="599" font-size="13" fill="#a5b5ca">on demand</text></g><g id="case13-2" class="sans" text-anchor="middle"><circle cx="595" cy="535" r="20" fill="#263e55" stroke="#6f8da7"/><text x="595" y="540" font-size="12" fill="#dbe7f2">2</text><text x="595" y="580" font-size="13" fill="#e6edf7">Spot</text><text x="595" y="599" font-size="13" fill="#a5b5ca">instances</text></g><g id="case13-3" class="sans" text-anchor="middle"><circle cx="800" cy="535" r="20" fill="#263e55" stroke="#6f8da7"/><text x="800" y="540" font-size="12" fill="#dbe7f2">3</text><text x="800" y="580" font-size="13" fill="#e6edf7">Multiple DCs</text><text x="800" y="599" font-size="13" fill="#a5b5ca">two organizations</text></g><g id="case13-4" class="sans" text-anchor="middle"><circle cx="1005" cy="535" r="20" fill="#263e55" stroke="#6f8da7"/><text x="1005" y="540" font-size="12" fill="#dbe7f2">4</text><text x="1005" y="580" font-size="13" fill="#e6edf7">Regional</text><text x="1005" y="599" font-size="13" fill="#a5b5ca">geo-distributed</text></g><g id="case13-5" class="sans" text-anchor="middle"><circle cx="1210" cy="535" r="22" fill="#17535a" stroke="#66e0df" stroke-width="2"/><text x="1210" y="540" font-size="12" fill="#dfffff">5</text><text x="1210" y="580" font-size="13" fill="#85efed" font-weight="700">Worldwide</text><text x="1210" y="599" font-size="13" fill="#85efed" font-weight="700">geo-distributed</text></g><text x="800" y="640" text-anchor="middle" class="sans" font-size="16" fill="#ffcf91" font-weight="700">heterogeneity ↑</text></g>
+  <g id="final13" opacity="0"><ellipse cx="855" cy="613" rx="55" ry="40" fill="none" stroke="#76dfe2" stroke-width="3"/><text x="800" y="466" text-anchor="middle" class="sans" font-size="16" fill="#8debed" font-weight="700">Scheduling matters most when the network is most heterogeneous.</text><text x="800" y="480" text-anchor="middle" class="sans" font-size="12" fill="#c7f6f4">TASKLET PLACEMENT + COMMUNICATION-AWARE SCHEDULING + OVERLAP → PRACTICAL DECENTRALIZED FM TRAINING</text></g>
+</g></svg>
+
+</div>
+<div class="controlbar" role="toolbar" aria-label="Presentation controls"><span class="step" id="step13">Step 1 / 6</span><button id="prev13" type="button">Previous</button><button id="next13" type="button">Next</button><button id="play13" type="button" class="primary">Play</button><button id="reset13" type="button">Reset</button><button id="complete13" type="button">Show Complete View</button><span class="hint">Right/Left Arrow · Space · R</span></div></div>
+<script>
+(function(){var step=0,timer=null,playing=false,caseTimer=null,counterToken=0,total=6,reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;var mask=document.getElementById("mask13"),card=document.getElementById("motionCard13"),world=document.getElementById("world13"),counter=document.getElementById("counter13"),counterValue=document.getElementById("counterValue13"),ablation=document.getElementById("ablation13"),slower=document.getElementById("slower13"),cases=document.getElementById("cases13"),finalGroup=document.getElementById("final13"),indicator=document.getElementById("step13"),playButton=document.getElementById("play13");
+function op(n,v){if(n)n.setAttribute("opacity",String(v))}function clearCases(){if(caseTimer){clearInterval(caseTimer);caseTimer=null}}function stop(){playing=false;if(timer){clearInterval(timer);timer=null}clearCases();playButton.textContent="Play"}function count(){var token=++counterToken,t0=performance.now(),d=reduced?0:1500;function tick(now){if(token!==counterToken)return;var p=d===0?1:Math.min(1,(now-t0)/d),e=1-Math.pow(1-p,3),v=1+(4.8-1)*e;counterValue.textContent=v.toFixed(1)+"×";if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)}function setCase(n){for(var i=1;i<=5;i++){var el=document.getElementById("case13-"+i);op(el,i<n?0.82:i===n?1:0.28);if(el)el.style.transform=i===n?"scale(1.12)":"scale(1)";}}function casesRun(){clearCases();var n=reduced?5:1;setCase(n);if(reduced)return;caseTimer=setInterval(function(){n++;setCase(n);if(n>=5)clearCases()},520)}
+function state(n){step=Math.max(0,Math.min(total-1,n));indicator.textContent="Step "+(step+1)+" / "+total;op(mask,step<=3?1:step===4?.30:0);op(card,step<=4?1:0);op(world,step===0?1:0);op(counter,step===1?1:0);op(ablation,step===2?1:0);op(slower,step===3?1:0);op(cases,step===4?1:0);op(finalGroup,step===5?1:0);if(step===1)count();if(step===4)casesRun();else clearCases();if(step===5)stop()}function next(){if(step<5)state(step+1);else stop()}function prev(){state(step-1)}function reset(){stop();state(0)}function play(){if(playing){stop();return}if(step>=5)state(0);playing=true;playButton.textContent="Pause";timer=setInterval(function(){if(step>=5){stop();return}next()},reduced?2200:4700)}
+document.getElementById("prev13").onclick=prev;document.getElementById("next13").onclick=next;document.getElementById("play13").onclick=play;document.getElementById("reset13").onclick=reset;document.getElementById("complete13").onclick=function(){stop();state(5)};document.addEventListener("keydown",function(e){if(e.target&&/input|textarea|select/i.test(e.target.tagName))return;if(e.key==="ArrowRight"){e.preventDefault();next()}if(e.key==="ArrowLeft"){e.preventDefault();prev()}if(e.key===" "){e.preventDefault();play()}if(e.key.toLowerCase()==="r"){e.preventDefault();reset()}});state(0)}());
+</script><script>
+(function () {
+  "use strict";
+  var doc = document;
+  if (!doc.documentElement || doc.documentElement.dataset.masterBridge === "1") return;
+  doc.documentElement.dataset.masterBridge = "1";
+  var style = doc.createElement("style");
+  style.textContent = "[role=\"toolbar\"], .toolbar, .controls, .controlbar { display:none !important; } html,body { overflow:hidden !important; } body { margin:0 !important; padding:0 !important; }";
+  (doc.head || doc.documentElement).appendChild(style);
+  function progress() {
+    var text = doc.body ? doc.body.textContent : "";
+    var match = text.match(/\bStep\s+(\d+)\s*\/\s*(\d+)\b/i);
+    return match ? { current: Number(match[1]), max: Number(match[2]) } : { current: 1, max: 1 };
+  }
+  function findButton(direction) {
+    var wanted = direction > 0 ? /^next$/i : /^(previous|prev)$/i;
+    return Array.from(doc.querySelectorAll("button")).find(function (button) { return wanted.test(button.textContent.trim()); });
+  }
+  var lastReveal = 0;
+  doc.addEventListener("pointermove", function () {
+    var now = Date.now();
+    if (now - lastReveal > 250) {
+      lastReveal = now;
+      window.parent.postMessage({ source: "master-presentation", type: "reveal" }, "*");
+    }
+  }, { passive: true });
+  doc.addEventListener("keydown", function (event) {
+    if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+    var key = event.key;
+    if (key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "overview" }, "*");
+      return;
+    }
+    if (key.toLowerCase() === "f") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "fullscreen" }, "*");
+      return;
+    }
+    var direction = key === "ArrowRight" || key === "PageDown" ? 1 : key === "ArrowLeft" || key === "PageUp" ? -1 : 0;
+    if (!direction) return;
+    var state = progress();
+    var boundary = direction > 0 ? state.current >= state.max : state.current <= 1;
+    if (event.shiftKey || boundary) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "move", direction: direction, force: event.shiftKey }, "*");
+    } else if (key === "PageDown" || key === "PageUp") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var button = findButton(direction);
+      if (button) button.click();
+    }
+  }, true);
+})();
+</script>
+</body></html>

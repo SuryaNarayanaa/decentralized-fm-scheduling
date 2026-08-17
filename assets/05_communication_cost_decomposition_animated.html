@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual 05 - Communication Cost Split - Animated</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #f4f7fb; }
+  body { color: #15263e; font-family: Inter, Arial, sans-serif; }
+  .motion-app { width: min(100%, 1600px); margin: 0 auto; padding: 12px 16px 18px; }
+  .canvas { width: 100%; aspect-ratio: 16 / 9; background: #fbfcfe; overflow: hidden; }
+  .diagram { display: block; width: 100%; height: auto; }
+  .controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 9px 2px 0; color: #5e6b7e; font-size: 13px; }
+  .controls-left, .controls-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .controls button { appearance: none; border: 1px solid #cbd8e5; border-radius: 7px; background: #ffffff; color: #203650; padding: 6px 10px; font: 500 13px Inter, Arial, sans-serif; cursor: pointer; }
+  .controls button:hover { background: #eef6fa; border-color: #76b5c9; }
+  .controls button:focus-visible { outline: 3px solid #b8d9e5; outline-offset: 2px; }
+  .controls button:disabled { opacity: .45; cursor: default; }
+  .step-indicator { min-width: 66px; text-align: center; font-variant-numeric: tabular-nums; }
+  .hint { color: #7a8798; }
+  
+  #data-branch, #pipeline-branch, #split-formula, #pipeline-chain { opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility .7s ease; }
+  svg[data-step="2"] #data-branch, svg[data-step="2"] #pipeline-branch, svg[data-step="2"] #split-formula,
+  svg[data-step="3"] #data-branch, svg[data-step="3"] #pipeline-branch,
+  svg[data-step="4"] #data-branch, svg[data-step="4"] #pipeline-branch,
+  svg[data-step="5"] #data-branch, svg[data-step="5"] #pipeline-branch, svg[data-step="5"] #pipeline-chain,
+  svg[data-step="6"] #data-branch, svg[data-step="6"] #pipeline-branch, svg[data-step="6"] #split-formula, svg[data-step="6"] #pipeline-chain { opacity: 1; visibility: visible; }
+  svg[data-step="3"] #pipeline-branch { opacity: .18; }
+  svg[data-step="4"] #data-branch { opacity: .85; }
+  .data-packets, .pipeline-packets { display: none; }
+  svg[data-step="3"] .data-packets, svg[data-step="4"] .pipeline-packets { display: block; }
+  svg[data-step="5"] #pipeline-chain { filter: url(#motion-glow-05); }
+  .packet { opacity: .95; }
+
+  @media (max-width: 640px) {
+    .motion-app { padding: 7px 7px 12px; }
+    .controls { font-size: 12px; }
+    .controls button { padding: 5px 8px; font-size: 12px; }
+    .hint { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main class="motion-app" id="motion-05">
+  <div class="canvas"><svg class="diagram" data-step="1" id="diagram-05" xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Where Does the Communication Cost Come From?</title>
+  <desc id="desc">A tree diagram decomposing foundation model training communication into data-parallel gradient synchronization and pipeline-parallel activation transfer.</desc>
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#1b3557" flood-opacity="0.10"/></filter>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#318db2"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#cf7c38"/></marker>
+    <style>
+      .eyebrow { font: 600 14px Inter, Arial, sans-serif; letter-spacing: 2px; fill: #2b789c; }
+      .title { font: 600 34px Inter, Arial, sans-serif; fill: #15263e; }
+      .subtitle { font: 400 18px Inter, Arial, sans-serif; fill: #5e6b7e; }
+      .section { font: 600 19px Inter, Arial, sans-serif; fill: #15263e; }
+      .label { font: 500 16px Inter, Arial, sans-serif; fill: #15263e; }
+      .small { font: 400 13px Inter, Arial, sans-serif; fill: #68758a; }
+      .tiny { font: 400 12px Inter, Arial, sans-serif; fill: #68758a; }
+      .formula { font: 500 22px 'IBM Plex Mono', Consolas, monospace; fill: #15263e; }
+      .panel { fill: #ffffff; stroke: #d9e3ee; stroke-width: 1.5; }
+      .group-blue { fill: #eef8fb; stroke: #9dd1df; stroke-width: 1.5; }
+      .group-orange { fill: #fff7ed; stroke: #e7bb8e; stroke-width: 1.5; }
+      .node-blue { fill: #e0f2f7; stroke: #318db2; stroke-width: 1.5; }
+      .node-orange { fill: #fff0df; stroke: #cf7c38; stroke-width: 1.5; }
+      .connector { stroke: #8ba2b6; stroke-width: 2.5; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#fbfcfe"/>
+  <text x="70" y="58" class="eyebrow">DECENTRALIZED TRAINING / VISUAL 05</text>
+  <text x="70" y="101" class="title">Where Does the Communication Cost Come From?</text>
+  <text x="70" y="134" class="subtitle">The paper decomposes training communication into data-parallel and pipeline-parallel components.</text>
+  <line x1="70" y1="163" x2="1530" y2="163" stroke="#d9e3ee"/>
+
+  <!-- root -->
+  <rect x="475" y="188" width="650" height="110" rx="22" class="panel" filter="url(#shadow)"/>
+  <text x="800" y="220" class="eyebrow" text-anchor="middle">ROOT OBJECTIVE</text>
+  <text x="800" y="257" class="formula" text-anchor="middle">COMM-COST(C1,...,C<tspan baseline-shift="sub" font-size="14">DPP</tspan>)</text>
+  <text x="800" y="280" class="small" text-anchor="middle">total communication for the chosen stage groups</text>
+  <path d="M800 298 L800 335 M800 335 L400 335 L400 370 M800 335 L1200 335 L1200 370" class="connector" marker-end="url(#arrow-blue)"/>
+
+  <!-- central formula band -->
+  <g id="split-formula">
+  <rect x="510" y="330" width="580" height="74" rx="14" fill="#f4f8fc" stroke="#d9e3ee"/>
+  <text x="800" y="360" class="formula" text-anchor="middle">COMM-COST = DATAP-COST</text>
+  <text x="800" y="388" class="formula" text-anchor="middle">+ PIPELINEP-COST</text>
+
+  </g>
+
+  <g id="data-branch">
+  <!-- left branch -->
+  <rect x="70" y="370" width="670" height="360" rx="22" class="panel" filter="url(#shadow)"/>
+  <rect x="98" y="397" width="190" height="31" rx="15" fill="#e4f4f8" stroke="#9dd1df"/>
+  <text x="193" y="418" class="label" text-anchor="middle" fill="#236b85">DATAP-COST</text>
+  <text x="98" y="460" class="section">Inside one stage group C<tspan baseline-shift="sub" font-size="12">j</tspan></text>
+  <text x="98" y="483" class="small">same stage · different micro-batches</text>
+  <rect x="98" y="510" width="250" height="166" rx="16" class="group-blue"/>
+  <text x="120" y="540" class="label">C<tspan baseline-shift="sub" font-size="12">j</tspan> = { d1, d2, d3 }</text>
+  <g>
+    <circle cx="145" cy="583" r="24" class="node-blue"/><text x="145" y="588" class="label" text-anchor="middle">d1</text>
+    <circle cx="225" cy="583" r="24" class="node-blue"/><text x="225" y="588" class="label" text-anchor="middle">d2</text>
+    <circle cx="305" cy="583" r="24" class="node-blue"/><text x="305" y="588" class="label" text-anchor="middle">d3</text>
+    <path d="M170 583 L200 583" stroke="#318db2" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <path d="M250 583 L280 583" stroke="#318db2" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  </g>
+  <text x="120" y="645" class="tiny">gradient exchange</text>
+  <text x="384" y="516" class="small">Within every C<tspan baseline-shift="sub" font-size="10">j</tspan>:</text>
+  <text x="384" y="544" class="label">find slowest device</text>
+  <text x="384" y="588" class="small">Across groups:</text>
+  <text x="384" y="616" class="label">find slowest C<tspan baseline-shift="sub" font-size="12">j</tspan></text>
+  <path d="M350 593 C363 593 369 593 378 593" stroke="#318db2" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="98" y="704" class="small">Gradient synchronization runs within each stage group.</text>
+
+  </g>
+
+  <g id="pipeline-branch">
+  <!-- right branch -->
+  <rect x="860" y="370" width="670" height="360" rx="22" class="panel" filter="url(#shadow)"/>
+  <rect x="888" y="397" width="225" height="31" rx="15" fill="#fff0df" stroke="#e7bb8e"/>
+  <text x="1000" y="418" class="label" text-anchor="middle" fill="#9b5c27">PIPELINEP-COST</text>
+  <text x="888" y="460" class="section">Between neighboring stage groups</text>
+  <text x="888" y="483" class="small">C<tspan baseline-shift="sub" font-size="10">j</tspan> → C<tspan baseline-shift="sub" font-size="10">j'</tspan> transfers activations and gradients</text>
+  <rect x="888" y="510" width="235" height="112" rx="16" class="group-orange"/>
+  <text x="912" y="540" class="label">C<tspan baseline-shift="sub" font-size="12">j</tspan></text>
+  <circle cx="935" cy="577" r="20" class="node-orange"/><text x="935" y="582" class="tiny" text-anchor="middle">d1</text>
+  <circle cx="1003" cy="577" r="20" class="node-orange"/><text x="1003" y="582" class="tiny" text-anchor="middle">d2</text>
+  <circle cx="1071" cy="577" r="20" class="node-orange"/><text x="1071" y="582" class="tiny" text-anchor="middle">d3</text>
+  <rect x="1210" y="510" width="235" height="112" rx="16" class="group-orange"/>
+  <text x="1234" y="540" class="label">C<tspan baseline-shift="sub" font-size="12">j'</tspan></text>
+  <circle cx="1257" cy="577" r="20" class="node-orange"/><text x="1257" y="582" class="tiny" text-anchor="middle">d4</text>
+  <circle cx="1325" cy="577" r="20" class="node-orange"/><text x="1325" y="582" class="tiny" text-anchor="middle">d5</text>
+  <circle cx="1393" cy="577" r="20" class="node-orange"/><text x="1393" y="582" class="tiny" text-anchor="middle">d6</text>
+  <path d="M1127 550 C1154 530 1182 530 1208 550" stroke="#cf7c38" stroke-width="2.5" fill="none" marker-end="url(#arrow-orange)"/>
+  <path d="M1208 593 C1182 613 1154 613 1127 593" stroke="#cf7c38" stroke-width="2.5" fill="none" marker-end="url(#arrow-orange)"/>
+  <text x="1168" y="535" class="tiny" text-anchor="middle" fill="#9b5c27">forward activations</text>
+  <text x="1168" y="625" class="tiny" text-anchor="middle" fill="#9b5c27">backward gradients</text>
+  <text x="888" y="663" class="small">Two decisions define the pipeline cost:</text>
+  <g id="pipeline-chain">
+    <rect x="888" y="680" width="134" height="28" rx="14" fill="#f8f2eb" stroke="#e7bb8e"/><text x="955" y="699" class="tiny" text-anchor="middle">1. best matching</text>
+    <path d="M1028 694 L1050 694" stroke="#cf7c38" stroke-width="1.7" marker-end="url(#arrow-orange)"/>
+    <rect x="1058" y="680" width="138" height="28" rx="14" fill="#f8f2eb" stroke="#e7bb8e"/><text x="1127" y="699" class="tiny" text-anchor="middle">2. best ordering</text>
+    <path d="M1202 694 L1224 694" stroke="#cf7c38" stroke-width="1.7" marker-end="url(#arrow-orange)"/>
+    <rect x="1232" y="680" width="180" height="28" rx="14" fill="#f8f2eb" stroke="#e7bb8e"/><text x="1322" y="699" class="tiny" text-anchor="middle">coarsened graph → TSP</text>
+  </g>
+
+  </g>
+
+  <!-- takeaway -->
+  <rect x="70" y="770" width="1460" height="76" rx="18" fill="#eaf5ef" stroke="#c8e7d6"/>
+  <text x="100" y="801" class="eyebrow" fill="#26724c">KEY TAKEAWAY</text>
+  <text x="100" y="827" class="label">Data parallelism synchronizes gradients within groups; pipeline parallelism transfers activations between groups.</text>
+
+  <defs>
+    <filter id="motion-glow-05" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g id="motion-layer-05" pointer-events="none">
+    <g class="data-packets" fill="#318db2" filter="url(#motion-glow-05)">
+      <circle class="packet" cx="145" cy="583" r="7">
+        <animate attributeName="cx" from="145" to="225" dur="1s" begin="indefinite" fill="freeze"/>
+      </circle>
+      <circle class="packet" cx="225" cy="583" r="7">
+        <animate attributeName="cx" from="225" to="305" dur="1s" begin="indefinite" fill="freeze"/>
+      </circle>
+    </g>
+    <g class="pipeline-packets" fill="#cf7c38" filter="url(#motion-glow-05)">
+      <circle class="packet" cx="1127" cy="550" r="7">
+        <animate attributeName="cx" from="1127" to="1208" dur="1.2s" begin="indefinite" fill="freeze"/>
+        <animate attributeName="cy" from="550" to="550" dur="1.2s" begin="indefinite" fill="freeze"/>
+      </circle>
+      <circle class="packet" cx="1208" cy="593" r="7">
+        <animate attributeName="cx" from="1208" to="1127" dur="1.2s" begin="indefinite" fill="freeze"/>
+        <animate attributeName="cy" from="593" to="593" dur="1.2s" begin="indefinite" fill="freeze"/>
+      </circle>
+    </g>
+  </g>
+</svg>
+</div>
+  <div class="controls" role="toolbar" aria-label="Presentation controls">
+    <div class="controls-left">
+      <button type="button" data-action="previous">Previous</button>
+      <button type="button" data-action="next">Next</button>
+      <button type="button" data-action="play">Play</button>
+      <button type="button" data-action="reset">Reset</button>
+      <button type="button" data-action="complete">Show Complete View</button>
+      <span class="step-indicator" aria-live="polite">Step 1 / 6</span>
+    </div>
+    <span class="hint">← / → to step · Space to play/pause · R to reset</span>
+  </div>
+</main>
+<script>
+(function () {
+  var app = document.getElementById("motion-05");
+  var svg = app.querySelector("svg");
+  var maxStep = 6;
+  var autoplayDelay = 5000;
+  var currentStep = 1;
+  var timer = null;
+  var indicator = app.querySelector(".step-indicator");
+  var previous = app.querySelector('[data-action="previous"]');
+  var next = app.querySelector('[data-action="next"]');
+  var playButton = app.querySelector('[data-action="play"]');
+  var prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function pause() {
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+    playButton.textContent = "Play";
+    playButton.setAttribute("aria-label", "Play presentation");
+  }
+
+  function setStep(step) {
+    currentStep = Math.max(1, Math.min(maxStep, step));
+    svg.setAttribute("data-step", String(currentStep));
+    indicator.textContent = "Step " + currentStep + " / " + maxStep;
+    previous.disabled = currentStep === 1;
+    next.disabled = currentStep === maxStep;
+    if (typeof window.__motionHook === "function") {
+      window.__motionHook(currentStep, prefersReducedMotion);
+    }
+  }
+
+  function advance() {
+    if (currentStep >= maxStep) {
+      pause();
+      return;
+    }
+    setStep(currentStep + 1);
+  }
+
+  function togglePlay() {
+    if (timer !== null) {
+      pause();
+      return;
+    }
+    if (currentStep >= maxStep) {
+      setStep(1);
+    }
+    playButton.textContent = "Pause";
+    playButton.setAttribute("aria-label", "Pause presentation");
+    timer = window.setInterval(advance, autoplayDelay);
+  }
+
+  app.querySelector('[data-action="previous"]').addEventListener("click", function () {
+    pause();
+    setStep(currentStep - 1);
+  });
+  app.querySelector('[data-action="next"]').addEventListener("click", function () {
+    pause();
+    setStep(currentStep + 1);
+  });
+  playButton.addEventListener("click", togglePlay);
+  app.querySelector('[data-action="reset"]').addEventListener("click", function () {
+    pause();
+    setStep(1);
+  });
+  app.querySelector('[data-action="complete"]').addEventListener("click", function () {
+    pause();
+    setStep(maxStep);
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.target && /input|textarea|select/i.test(event.target.tagName)) return;
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      pause();
+      setStep(currentStep + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      pause();
+      setStep(currentStep - 1);
+    } else if (event.code === "Space") {
+      event.preventDefault();
+      togglePlay();
+    } else if (event.key && event.key.toLowerCase() === "r") {
+      event.preventDefault();
+      pause();
+      setStep(1);
+    }
+  });
+
+
+  window.__motionHook = function (step, reduced) {
+    svg.querySelectorAll(".packet").forEach(function (packet) {
+      packet.querySelectorAll("animate").forEach(function (animation) {
+        try { animation.endElement(); } catch (ignore) {}
+      });
+    });
+    var selector = step === 3 ? ".data-packets animate" : (step === 4 ? ".pipeline-packets animate" : null);
+    if (selector && !reduced) {
+      window.requestAnimationFrame(function () {
+        svg.querySelectorAll(selector).forEach(function (animation) {
+          try { animation.beginElement(); } catch (ignore) {}
+        });
+      });
+    }
+  };
+
+  setStep(1);
+}());
+</script>
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  if (!doc.documentElement || doc.documentElement.dataset.masterBridge === "1") return;
+  doc.documentElement.dataset.masterBridge = "1";
+  var style = doc.createElement("style");
+  style.textContent = "[role=\"toolbar\"], .toolbar, .controls, .controlbar { display:none !important; } html,body { overflow:hidden !important; } body { margin:0 !important; padding:0 !important; }";
+  (doc.head || doc.documentElement).appendChild(style);
+  function progress() {
+    var text = doc.body ? doc.body.textContent : "";
+    var match = text.match(/\bStep\s+(\d+)\s*\/\s*(\d+)\b/i);
+    return match ? { current: Number(match[1]), max: Number(match[2]) } : { current: 1, max: 1 };
+  }
+  function findButton(direction) {
+    var wanted = direction > 0 ? /^next$/i : /^(previous|prev)$/i;
+    return Array.from(doc.querySelectorAll("button")).find(function (button) { return wanted.test(button.textContent.trim()); });
+  }
+  var lastReveal = 0;
+  doc.addEventListener("pointermove", function () {
+    var now = Date.now();
+    if (now - lastReveal > 250) {
+      lastReveal = now;
+      window.parent.postMessage({ source: "master-presentation", type: "reveal" }, "*");
+    }
+  }, { passive: true });
+  doc.addEventListener("keydown", function (event) {
+    if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+    var key = event.key;
+    if (key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "overview" }, "*");
+      return;
+    }
+    if (key.toLowerCase() === "f") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "fullscreen" }, "*");
+      return;
+    }
+    var direction = key === "ArrowRight" || key === "PageDown" ? 1 : key === "ArrowLeft" || key === "PageUp" ? -1 : 0;
+    if (!direction) return;
+    var state = progress();
+    var boundary = direction > 0 ? state.current >= state.max : state.current <= 1;
+    if (event.shiftKey || boundary) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "move", direction: direction, force: event.shiftKey }, "*");
+    } else if (key === "PageDown" || key === "PageUp") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var button = findButton(direction);
+      if (button) button.click();
+    }
+  }, true);
+})();
+</script>
+</body>
+</html>
+

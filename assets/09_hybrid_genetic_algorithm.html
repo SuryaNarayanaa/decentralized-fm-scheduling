@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual 09 - Hybrid Genetic Algorithm</title>
+<style>
+html,body{margin:0;min-height:100%;background:#e5ebf4;color:#172033;font-family:Arial,Helvetica,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;padding:10px;box-sizing:border-box}
+#stage{width:min(1600px,100%);aspect-ratio:16/9;position:relative}
+#stage svg{display:block;width:100%;height:auto}
+.controls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0 0;padding:7px 9px;background:rgba(247,249,252,.96);border:1px solid #c9d4e3;border-radius:10px;box-shadow:0 3px 12px rgba(24,36,63,.10);font-size:13px}
+.controls button{font:500 13px Arial,Helvetica,sans-serif;color:#172033;background:#f7f9fc;border:1px solid #b6c2d4;border-radius:6px;padding:5px 9px;cursor:pointer}
+.controls button:hover,.controls button:focus-visible{border-color:#2f5eff;outline:2px solid #b8c8ff;outline-offset:1px}
+.controls button[aria-pressed="true"]{background:#eef3ff;border-color:#2f5eff}
+#step-readout{min-width:72px;text-align:center;color:#5e6b85;font-variant-numeric:tabular-nums}
+#viz .motion-note{font:500 15px Arial,Helvetica,sans-serif;fill:#2f5eff}
+#viz .illustrative{font:400 12px Arial,Helvetica,sans-serif;fill:#5e6b85;font-style:italic}
+#viz .p5-label{font:500 12px Arial,Helvetica,sans-serif;fill:#5e6b85}
+#viz .cost-text{font:500 12px Arial,Helvetica,sans-serif}
+#viz .cost-big{font:500 20px Arial,Helvetica,sans-serif;fill:#27a267}
+#viz .sequence{font:500 14px Arial,Helvetica,sans-serif;fill:#27a267}
+#viz .outline-label{font:500 14px Arial,Helvetica,sans-serif;fill:#2f5eff}
+#viz .active-step{filter:url(#shadow)}
+#viz #swap-token09{transition:transform 900ms ease-in-out}
+#viz #loop-pulse09{stroke-dashoffset:0;animation:trace09 1.6s linear infinite}
+@keyframes trace09{to{stroke-dashoffset:-40}}
+@media (prefers-reduced-motion:reduce){#viz #loop-pulse09{animation:none}}
+.motion-reduced #viz *{transition:none!important;animation:none!important}
+@media (max-width:600px){.controls{font-size:12px}.controls button{font-size:12px;padding:5px 7px}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Animated Visual 09: Hybrid Genetic Algorithm"></main>
+<nav id="controls" class="controls" aria-label="Presentation controls">
+<button type="button" id="previous">Previous</button>
+<button type="button" id="next">Next</button>
+<button type="button" id="play" aria-pressed="false">Play</button>
+<button type="button" id="reset">Reset</button>
+<button type="button" id="complete">Show Complete View</button>
+<span id="step-readout" aria-live="polite">Step 1 / 7</span>
+</nav>
+<script>
+const stage = document.getElementById("stage");
+const markup = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1600\" height=\"900\" viewBox=\"0 0 1600 900\" role=\"img\" aria-labelledby=\"title desc\">\n  <title id=\"title\">Searching the Huge Assignment Space with a Hybrid Genetic Algorithm</title>\n  <desc id=\"desc\">A circular workflow shows balanced partition candidates moving through parent selection, crossover, local refinement, evaluation, and replacement.</desc>\n  <defs>\n    <filter id=\"shadow\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\">\n      <feDropShadow dx=\"0\" dy=\"5\" stdDeviation=\"7\" flood-color=\"#18243f\" flood-opacity=\"0.12\"/>\n    </filter>\n    <marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#66728a\"/>\n    </marker>\n    <marker id=\"arrow-green\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#27a267\"/>\n    </marker>\n    <marker id=\"arrow-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#d45161\"/>\n    </marker>\n    <linearGradient id=\"centerGlow\" x1=\"0\" x2=\"1\" y1=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#eef3ff\"/>\n      <stop offset=\"1\" stop-color=\"#f9fbff\"/>\n    </linearGradient>\n    <style>\n      .bg { fill:#f7f9fc; }\n      .ink { fill:#172033; }\n      .muted { fill:#5e6b85; }\n      .line { stroke:#cfd7e6; stroke-width:2; }\n      .soft { fill:#ffffff; stroke:#d7dfeb; stroke-width:2; }\n      .label { font: 500 15px Arial, Helvetica, sans-serif; letter-spacing:.4px; }\n      .body { font: 400 17px Arial, Helvetica, sans-serif; }\n      .small { font: 400 14px Arial, Helvetica, sans-serif; }\n      .tiny { font: 500 12px Arial, Helvetica, sans-serif; letter-spacing:.5px; }\n      .step { font: 500 13px Arial, Helvetica, sans-serif; letter-spacing:1.3px; }\n      .title { font: 500 32px Arial, Helvetica, sans-serif; }\n      .subtitle { font: 400 18px Arial, Helvetica, sans-serif; }\n      .group1 { fill:#7c3aed; }\n      .group2 { fill:#2563eb; }\n      .group3 { fill:#16a34a; }\n      .group4 { fill:#ea7a16; }\n      .node { stroke:#ffffff; stroke-width:2; }\n      .flow { fill:none; stroke:#66728a; stroke-width:3; marker-end:url(#arrow); }\n      .flow-green { fill:none; stroke:#27a267; stroke-width:3; marker-end:url(#arrow-green); }\n      .flow-red { fill:none; stroke:#d45161; stroke-width:3; marker-end:url(#arrow-red); }\n    </style>\n  </defs>\n\n  <rect class=\"bg\" width=\"1600\" height=\"900\"/>\n  <text x=\"70\" y=\"68\" class=\"title ink\">Searching the Huge Assignment Space with a Hybrid Genetic Algorithm</text>\n  <text x=\"70\" y=\"101\" class=\"subtitle muted\">Genetic search explores many partitions; local search improves promising candidates.</text>\n  <text x=\"1530\" y=\"68\" text-anchor=\"end\" class=\"tiny muted\">VISUAL 09</text>\n\n  <g transform=\"translate(70 128)\">\n    <rect width=\"1460\" height=\"58\" rx=\"13\" fill=\"#fff2df\" stroke=\"#f0c581\" stroke-width=\"2\"/>\n    <circle cx=\"28\" cy=\"29\" r=\"16\" fill=\"#ea7a16\"/>\n    <text x=\"28\" y=\"35\" text-anchor=\"middle\" font=\"500 19px Arial\" fill=\"#ffffff\">!</text>\n    <text x=\"58\" y=\"25\" class=\"label ink\">Balanced graph partitioning is NP-hard,</text>\n    <text x=\"58\" y=\"45\" class=\"body muted\">so exhaustive search is impractical.</text>\n    <text x=\"1370\" y=\"35\" text-anchor=\"end\" class=\"tiny muted\">HEURISTIC SEARCH</text>\n  </g>\n\n  <!-- circular workflow guides -->\n  <path d=\"M 535 255 C 650 178 812 175 946 258\" class=\"flow\"/>\n  <path d=\"M 1100 295 C 1205 377 1201 500 1114 566\" class=\"flow\"/>\n  <path d=\"M 1015 678 C 920 752 774 756 680 695\" class=\"flow-green\"/>\n  <path d=\"M 527 652 C 410 599 382 475 449 364\" class=\"flow\"/>\n  <path d=\"M 453 290 C 443 250 474 225 521 219\" class=\"flow\"/>\n\n  <!-- Step 1 -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"85\" y=\"205\" width=\"390\" height=\"310\" rx=\"18\" class=\"soft\"/>\n  </g>\n  <text x=\"110\" y=\"236\" class=\"step muted\">STEP 1</text>\n  <text x=\"110\" y=\"266\" class=\"label ink\">Initial population</text>\n  <text x=\"110\" y=\"288\" class=\"small muted\">Balanced candidate partitions</text>\n\n  <g transform=\"translate(110 304)\">\n    <rect width=\"162\" height=\"93\" rx=\"10\" fill=\"#f9fbff\" stroke=\"#d7dfeb\"/>\n    <text x=\"12\" y=\"20\" class=\"tiny muted\">P1</text>\n    <circle cx=\"42\" cy=\"43\" r=\"6\" class=\"group1 node\"/><circle cx=\"42\" cy=\"66\" r=\"6\" class=\"group1 node\"/>\n    <circle cx=\"77\" cy=\"43\" r=\"6\" class=\"group2 node\"/><circle cx=\"77\" cy=\"66\" r=\"6\" class=\"group2 node\"/>\n    <circle cx=\"112\" cy=\"43\" r=\"6\" class=\"group3 node\"/><circle cx=\"112\" cy=\"66\" r=\"6\" class=\"group3 node\"/>\n    <circle cx=\"147\" cy=\"43\" r=\"6\" class=\"group4 node\"/><circle cx=\"147\" cy=\"66\" r=\"6\" class=\"group4 node\"/>\n    <text x=\"42\" y=\"86\" text-anchor=\"middle\" class=\"tiny\" fill=\"#7c3aed\">C1</text><text x=\"77\" y=\"86\" text-anchor=\"middle\" class=\"tiny\" fill=\"#2563eb\">C2</text><text x=\"112\" y=\"86\" text-anchor=\"middle\" class=\"tiny\" fill=\"#16a34a\">C3</text><text x=\"147\" y=\"86\" text-anchor=\"middle\" class=\"tiny\" fill=\"#ea7a16\">C4</text>\n  </g>\n  <g transform=\"translate(287 304)\">\n    <rect width=\"162\" height=\"93\" rx=\"10\" fill=\"#f9fbff\" stroke=\"#d7dfeb\"/>\n    <text x=\"12\" y=\"20\" class=\"tiny muted\">P2</text>\n    <circle cx=\"42\" cy=\"43\" r=\"6\" class=\"group1 node\"/><circle cx=\"42\" cy=\"66\" r=\"6\" class=\"group1 node\"/>\n    <circle cx=\"77\" cy=\"43\" r=\"6\" class=\"group2 node\"/><circle cx=\"77\" cy=\"66\" r=\"6\" class=\"group2 node\"/>\n    <circle cx=\"112\" cy=\"43\" r=\"6\" class=\"group3 node\"/><circle cx=\"112\" cy=\"66\" r=\"6\" class=\"group3 node\"/>\n    <circle cx=\"147\" cy=\"43\" r=\"6\" class=\"group4 node\"/><circle cx=\"147\" cy=\"66\" r=\"6\" class=\"group4 node\"/>\n    <text x=\"42\" y=\"86\" text-anchor=\"middle\" class=\"tiny\" fill=\"#7c3aed\">C1</text><text x=\"77\" y=\"86\" text-anchor=\"middle\" class=\"tiny\" fill=\"#2563eb\">C2</text><text x=\"112\" y=\"86\" text-anchor=\"middle\" class=\"tiny\" fill=\"#16a34a\">C3</text><text x=\"147\" y=\"86\" text-anchor=\"middle\" class=\"tiny\" fill=\"#ea7a16\">C4</text>\n  </g>\n  <g transform=\"translate(110 405)\">\n    <rect width=\"162\" height=\"82\" rx=\"10\" fill=\"#f9fbff\" stroke=\"#d7dfeb\"/>\n    <text x=\"12\" y=\"20\" class=\"tiny muted\">P3</text>\n    <rect x=\"18\" y=\"29\" width=\"24\" height=\"30\" rx=\"6\" fill=\"#f1eafd\"/><circle cx=\"30\" cy=\"39\" r=\"4\" class=\"group1 node\"/><circle cx=\"30\" cy=\"50\" r=\"4\" class=\"group1 node\"/>\n    <rect x=\"53\" y=\"29\" width=\"24\" height=\"30\" rx=\"6\" fill=\"#e9f0ff\"/><circle cx=\"65\" cy=\"39\" r=\"4\" class=\"group2 node\"/><circle cx=\"65\" cy=\"50\" r=\"4\" class=\"group2 node\"/>\n    <rect x=\"88\" y=\"29\" width=\"24\" height=\"30\" rx=\"6\" fill=\"#e7f7ee\"/><circle cx=\"100\" cy=\"39\" r=\"4\" class=\"group3 node\"/><circle cx=\"100\" cy=\"50\" r=\"4\" class=\"group3 node\"/>\n    <rect x=\"123\" y=\"29\" width=\"24\" height=\"30\" rx=\"6\" fill=\"#fff0df\"/><circle cx=\"135\" cy=\"39\" r=\"4\" class=\"group4 node\"/><circle cx=\"135\" cy=\"50\" r=\"4\" class=\"group4 node\"/>\n    <text x=\"30\" y=\"74\" text-anchor=\"middle\" class=\"tiny\" fill=\"#7c3aed\">C1</text><text x=\"65\" y=\"74\" text-anchor=\"middle\" class=\"tiny\" fill=\"#2563eb\">C2</text><text x=\"100\" y=\"74\" text-anchor=\"middle\" class=\"tiny\" fill=\"#16a34a\">C3</text><text x=\"135\" y=\"74\" text-anchor=\"middle\" class=\"tiny\" fill=\"#ea7a16\">C4</text>\n  </g>\n  <g transform=\"translate(287 405)\">\n    <rect width=\"162\" height=\"82\" rx=\"10\" fill=\"#f9fbff\" stroke=\"#d7dfeb\"/>\n    <text x=\"12\" y=\"20\" class=\"tiny muted\">P4</text>\n    <rect x=\"18\" y=\"29\" width=\"24\" height=\"30\" rx=\"6\" fill=\"#f1eafd\"/><circle cx=\"30\" cy=\"39\" r=\"4\" class=\"group1 node\"/><circle cx=\"30\" cy=\"50\" r=\"4\" class=\"group1 node\"/>\n    <rect x=\"53\" y=\"29\" width=\"24\" height=\"30\" rx=\"6\" fill=\"#e9f0ff\"/><circle cx=\"65\" cy=\"39\" r=\"4\" class=\"group2 node\"/><circle cx=\"65\" cy=\"50\" r=\"4\" class=\"group2 node\"/>\n    <rect x=\"88\" y=\"29\" width=\"24\" height=\"30\" rx=\"6\" fill=\"#e7f7ee\"/><circle cx=\"100\" cy=\"39\" r=\"4\" class=\"group3 node\"/><circle cx=\"100\" cy=\"50\" r=\"4\" class=\"group3 node\"/>\n    <rect x=\"123\" y=\"29\" width=\"24\" height=\"30\" rx=\"6\" fill=\"#fff0df\"/><circle cx=\"135\" cy=\"39\" r=\"4\" class=\"group4 node\"/><circle cx=\"135\" cy=\"50\" r=\"4\" class=\"group4 node\"/>\n    <text x=\"30\" y=\"74\" text-anchor=\"middle\" class=\"tiny\" fill=\"#7c3aed\">C1</text><text x=\"65\" y=\"74\" text-anchor=\"middle\" class=\"tiny\" fill=\"#2563eb\">C2</text><text x=\"100\" y=\"74\" text-anchor=\"middle\" class=\"tiny\" fill=\"#16a34a\">C3</text><text x=\"135\" y=\"74\" text-anchor=\"middle\" class=\"tiny\" fill=\"#ea7a16\">C4</text>\n  </g>\n  <text x=\"110\" y=\"502\" class=\"small muted\">Each candidate keeps |C1| = |C2| = |C3| = |C4|.</text>\n\n  <!-- Step 2 -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"530\" y=\"205\" width=\"270\" height=\"154\" rx=\"18\" class=\"soft\"/>\n  </g>\n  <text x=\"555\" y=\"236\" class=\"step muted\">STEP 2</text>\n  <text x=\"555\" y=\"266\" class=\"label ink\">Select two parents</text>\n  <g transform=\"translate(555 287)\">\n    <rect width=\"96\" height=\"47\" rx=\"9\" fill=\"#eef3ff\" stroke=\"#b8c8ff\"/>\n    <text x=\"48\" y=\"30\" text-anchor=\"middle\" class=\"label\" fill=\"#2f5eff\">p1</text>\n    <rect x=\"118\" width=\"96\" height=\"47\" rx=\"9\" fill=\"#eef3ff\" stroke=\"#b8c8ff\"/>\n    <text x=\"166\" y=\"30\" text-anchor=\"middle\" class=\"label\" fill=\"#2f5eff\">p2</text>\n  </g>\n\n  <!-- Step 3 -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"950\" y=\"205\" width=\"300\" height=\"180\" rx=\"18\" class=\"soft\"/>\n  </g>\n  <text x=\"975\" y=\"236\" class=\"step muted\">STEP 3</text>\n  <text x=\"975\" y=\"266\" class=\"label ink\">Generate offspring</text>\n  <g transform=\"translate(985 289)\">\n    <rect width=\"76\" height=\"52\" rx=\"9\" fill=\"#f9fbff\" stroke=\"#d7dfeb\"/>\n    <circle cx=\"22\" cy=\"22\" r=\"6\" class=\"group1 node\"/><circle cx=\"40\" cy=\"22\" r=\"6\" class=\"group2 node\"/><circle cx=\"58\" cy=\"22\" r=\"6\" class=\"group3 node\"/>\n    <circle cx=\"22\" cy=\"40\" r=\"6\" class=\"group4 node\"/><circle cx=\"40\" cy=\"40\" r=\"6\" class=\"group1 node\"/><circle cx=\"58\" cy=\"40\" r=\"6\" class=\"group2 node\"/>\n    <text x=\"38\" y=\"72\" text-anchor=\"middle\" class=\"tiny muted\">p1</text>\n    <path d=\"M 88 26 C 108 4 125 4 144 26\" fill=\"none\" stroke=\"#2f5eff\" stroke-width=\"2\" marker-end=\"url(#arrow)\"/>\n    <rect x=\"154\" width=\"76\" height=\"52\" rx=\"9\" fill=\"#edf9f3\" stroke=\"#9bd6b8\"/>\n    <circle cx=\"176\" cy=\"22\" r=\"6\" class=\"group1 node\"/><circle cx=\"194\" cy=\"22\" r=\"6\" class=\"group2 node\"/><circle cx=\"212\" cy=\"22\" r=\"6\" class=\"group2 node\"/>\n    <circle cx=\"176\" cy=\"40\" r=\"6\" class=\"group4 node\"/><circle cx=\"194\" cy=\"40\" r=\"6\" class=\"group3 node\"/><circle cx=\"212\" cy=\"40\" r=\"6\" class=\"group3 node\"/>\n    <text x=\"192\" y=\"72\" text-anchor=\"middle\" class=\"tiny\" fill=\"#27a267\">o</text>\n  </g>\n  <text x=\"975\" y=\"369\" class=\"small muted\">Swap/crossover nodes while preserving balance.</text>\n\n  <!-- Step 4 -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"1090\" y=\"430\" width=\"365\" height=\"190\" rx=\"18\" class=\"soft\"/>\n  </g>\n  <text x=\"1115\" y=\"461\" class=\"step muted\">STEP 4</text>\n  <text x=\"1115\" y=\"491\" class=\"label ink\">Local search</text>\n  <g transform=\"translate(1117 512)\">\n    <rect width=\"52\" height=\"38\" rx=\"8\" fill=\"#edf9f3\" stroke=\"#9bd6b8\"/><text x=\"26\" y=\"25\" text-anchor=\"middle\" class=\"label\" fill=\"#27a267\">o</text>\n    <path d=\"M 67 19 H 124\" class=\"flow-green\"/>\n    <text x=\"96\" y=\"8\" text-anchor=\"middle\" class=\"tiny muted\">small node swaps</text>\n    <rect x=\"141\" width=\"65\" height=\"38\" rx=\"8\" fill=\"#edf9f3\" stroke=\"#27a267\" stroke-width=\"2\"/><text x=\"173\" y=\"25\" text-anchor=\"middle\" class=\"label\" fill=\"#18824f\">o*</text>\n  </g>\n  <text x=\"1117\" y=\"585\" class=\"small\" fill=\"#27a267\">locally improved offspring</text>\n\n  <!-- Step 5 -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"835\" y=\"675\" width=\"285\" height=\"105\" rx=\"18\" class=\"soft\"/>\n  </g>\n  <text x=\"860\" y=\"707\" class=\"step muted\">STEP 5</text>\n  <text x=\"860\" y=\"745\" class=\"label ink\">Evaluate</text>\n  <text x=\"955\" y=\"745\" class=\"label\" fill=\"#2f5eff\">COMM-COST(o*)</text>\n\n  <!-- Step 6 -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"465\" y=\"650\" width=\"315\" height=\"160\" rx=\"18\" class=\"soft\"/>\n  </g>\n  <text x=\"490\" y=\"681\" class=\"step muted\">STEP 6</text>\n  <text x=\"490\" y=\"712\" class=\"label ink\">Selection decision</text>\n  <path d=\"M 590 737 L 650 770 L 590 803 L 530 770 Z\" fill=\"#fff8e9\" stroke=\"#dbb258\" stroke-width=\"2\"/>\n  <text x=\"590\" y=\"767\" text-anchor=\"middle\" class=\"small ink\">o* better than</text>\n  <text x=\"590\" y=\"785\" text-anchor=\"middle\" class=\"small ink\">the worst candidate?</text>\n  <path d=\"M 650 770 H 738\" class=\"flow-green\"/>\n  <text x=\"693\" y=\"757\" text-anchor=\"middle\" class=\"tiny\" fill=\"#27a267\">YES</text>\n  <path d=\"M 530 770 H 478\" class=\"flow-red\"/>\n  <text x=\"505\" y=\"757\" text-anchor=\"middle\" class=\"tiny\" fill=\"#d45161\">NO</text>\n  <text x=\"742\" y=\"766\" class=\"small\" fill=\"#27a267\">add o*</text>\n  <text x=\"742\" y=\"789\" class=\"small muted\">remove worst</text>\n  <text x=\"390\" y=\"766\" text-anchor=\"end\" class=\"small\" fill=\"#d45161\">discard / do not replace</text>\n\n  <!-- central conceptual box -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"590\" y=\"390\" width=\"390\" height=\"205\" rx=\"22\" fill=\"url(#centerGlow)\" stroke=\"#8ea6e8\" stroke-width=\"2\"/>\n  </g>\n  <text x=\"785\" y=\"427\" text-anchor=\"middle\" class=\"step\" fill=\"#2f5eff\">THE CORE IDEA</text>\n  <line x1=\"630\" y1=\"449\" x2=\"940\" y2=\"449\" stroke=\"#cbd7f4\" stroke-width=\"2\"/>\n  <text x=\"635\" y=\"481\" class=\"label\" fill=\"#2f5eff\">GENETIC SEARCH</text>\n  <text x=\"935\" y=\"481\" text-anchor=\"end\" class=\"small muted\">global exploration</text>\n  <text x=\"635\" y=\"522\" class=\"label\" fill=\"#27a267\">LOCAL SEARCH</text>\n  <text x=\"935\" y=\"522\" text-anchor=\"end\" class=\"small muted\">local refinement</text>\n  <line x1=\"630\" y1=\"545\" x2=\"940\" y2=\"545\" stroke=\"#cbd7f4\" stroke-width=\"2\"/>\n  <text x=\"785\" y=\"574\" text-anchor=\"middle\" class=\"label ink\">HYBRID GENETIC ALGORITHM</text>\n\n  <!-- loop-back hint -->\n  <path d=\"M 735 722 C 245 865 165 556 210 432\" fill=\"none\" stroke=\"#a9b4c6\" stroke-width=\"2\" stroke-dasharray=\"7 8\" marker-end=\"url(#arrow)\"/>\n  <text x=\"226\" y=\"555\" class=\"tiny muted\" transform=\"rotate(-78 226 555)\">repeat with the updated population</text>\n\n  <!-- legend and takeaway -->\n  <g transform=\"translate(70 835)\">\n    <circle cx=\"8\" cy=\"0\" r=\"6\" fill=\"#27a267\"/><text x=\"22\" y=\"5\" class=\"small muted\">favorable / improvement</text>\n    <circle cx=\"210\" cy=\"0\" r=\"6\" fill=\"#d45161\"/><text x=\"224\" y=\"5\" class=\"small muted\">unfavorable / expensive</text>\n    <circle cx=\"445\" cy=\"0\" r=\"6\" fill=\"#8a96a9\"/><text x=\"459\" y=\"5\" class=\"small muted\">unchanged / control flow</text>\n  </g>\n  <rect x=\"865\" y=\"812\" width=\"665\" height=\"55\" rx=\"13\" fill=\"#ecf1ff\" stroke=\"#b8c8ff\" stroke-width=\"2\"/>\n  <text x=\"895\" y=\"846\" class=\"label\" fill=\"#2f5eff\">Key takeaway:</text>\n  <text x=\"1047\" y=\"846\" class=\"body ink\">create, refine, evaluate, and keep better candidates.</text>\n</svg>\n\r\n";
+stage.innerHTML = markup.replace("<svg ", "<svg id=\"viz\" ");
+const svg = document.getElementById("viz");
+svg.insertAdjacentHTML("beforeend", `
+  <g id="motion-09" pointer-events="none">
+    <g id="costs09" opacity="0">
+      <g fill="#eef3ff" stroke="#9fb5ef" stroke-width="2">
+        <rect x="210" y="311" width="55" height="23" rx="7"/><rect x="387" y="311" width="55" height="23" rx="7"/>
+        <rect x="210" y="412" width="55" height="23" rx="7"/><rect x="387" y="412" width="55" height="23" rx="7"/>
+        <rect x="448" y="412" width="55" height="23" rx="7"/>
+      </g>
+      <g class="cost-text" fill="#2f5eff" text-anchor="middle">
+        <text x="238" y="328">Cost 72</text><text x="415" y="328">Cost 65</text>
+        <text x="238" y="429">Cost 80</text><text x="415" y="429">Cost 61</text><text x="476" y="429">Cost 76</text>
+      </g>
+      <text x="451" y="498" class="illustrative">illustrative values</text>
+      <g id="p5-card">
+        <rect x="450" y="439" width="69" height="60" rx="9" fill="#f9fbff" stroke="#d7dfeb" stroke-width="2"/>
+        <text x="461" y="456" class="p5-label">P5</text>
+        <circle cx="466" cy="470" r="4" fill="#7c3aed"/><circle cx="480" cy="470" r="4" fill="#2563eb"/><circle cx="494" cy="470" r="4" fill="#16a34a"/><circle cx="508" cy="470" r="4" fill="#ea7a16"/>
+        <circle cx="466" cy="484" r="4" fill="#7c3aed"/><circle cx="480" cy="484" r="4" fill="#2563eb"/><circle cx="494" cy="484" r="4" fill="#16a34a"/><circle cx="508" cy="484" r="4" fill="#ea7a16"/>
+      </g>
+    </g>
+    <g id="parents09" opacity="0">
+      <rect x="550" y="278" width="106" height="63" rx="12" fill="none" stroke="#2f5eff" stroke-width="4"/>
+      <rect x="668" y="278" width="106" height="63" rx="12" fill="none" stroke="#2f5eff" stroke-width="4"/>
+      <text x="602" y="274" class="outline-label" text-anchor="middle">p1</text><text x="721" y="274" class="outline-label" text-anchor="middle">p2</text>
+    </g>
+    <g id="crossover09" opacity="0">
+      <path d="M 645 312 C 735 286 858 298 1005 319" fill="none" stroke="#2f5eff" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#arrow)"/>
+      <circle id="swap-token09" cx="645" cy="312" r="10" fill="#27a267" stroke="#ffffff" stroke-width="3"/>
+      <text x="810" y="288" class="motion-note" text-anchor="middle">balanced crossover</text>
+    </g>
+    <g id="local09" opacity="0">
+      <path d="M 1190 532 H 1244" fill="none" stroke="#27a267" stroke-width="4" marker-end="url(#arrow-green)"/>
+      <path d="M 1244 532 H 1300" fill="none" stroke="#27a267" stroke-width="4" marker-end="url(#arrow-green)"/>
+      <circle cx="1190" cy="532" r="8" fill="#7c3aed"/><circle cx="1244" cy="532" r="8" fill="#2563eb"/><circle cx="1300" cy="532" r="8" fill="#16a34a"/>
+      <text x="1230" y="575" id="local-cost09" class="cost-big" text-anchor="middle">69</text>
+      <text x="1230" y="598" id="toy09" class="illustrative" text-anchor="middle">toy values</text>
+      <text x="1230" y="618" id="sequence09" class="sequence" text-anchor="middle">69 &#8594; 63 &#8594; 58</text>
+    </g>
+    <g id="decision09" opacity="0">
+      <rect x="478" y="646" width="288" height="169" rx="18" fill="none" stroke="#27a267" stroke-width="4"/>
+      <text x="622" y="838" class="motion-note" text-anchor="middle">replace the worst candidate</text>
+    </g>
+    <g id="loop09" opacity="0">
+      <path id="loop-pulse09" d="M 735 722 C 245 865 165 556 210 432" fill="none" stroke="#27a267" stroke-width="5" stroke-dasharray="10 10" marker-end="url(#arrow-green)"/>
+      <text x="340" y="850" class="motion-note">one iterative loop</text>
+    </g>
+    <g id="concept09" opacity="0">
+      <rect x="625" y="452" width="290" height="80" rx="12" fill="none" stroke="#2f5eff" stroke-width="4"/>
+      <text x="770" y="545" class="motion-note" text-anchor="middle">GLOBAL EXPLORATION + LOCAL REFINEMENT</text>
+    </g>
+  </g>`);
+const controls = document.getElementById("controls");
+const cards = Array.from(svg.querySelectorAll('g[filter="url(#shadow)"]'));
+const flow = Array.from(svg.querySelectorAll(".flow, .flow-green, .flow-red"));
+const staged09 = [
+  [svg.querySelector('g[transform="translate(555 287)"]'), 1],
+  [svg.querySelector('g[transform="translate(985 289)"]'), 2],
+  [svg.querySelector('g[transform="translate(1117 512)"]'), 3]
+];
+const stagedText09 = new Map([
+  ["STEP 2", 1], ["Select two parents", 1],
+  ["STEP 3", 2], ["Generate offspring", 2], ["Swap/crossover nodes while preserving balance.", 2],
+  ["STEP 4", 3], ["Local search", 3], ["locally improved offspring", 3],
+  ["STEP 5", 4], ["Evaluate", 4], ["COMM-COST(o*)", 4],
+  ["STEP 6", 5], ["Selection decision", 5], ["YES", 5], ["NO", 5], ["add o*", 5], ["remove worst", 5], ["discard / do not replace", 5], ["o* better than", 5], ["the worst candidate?", 5],
+  ["THE CORE IDEA", 6], ["GENETIC SEARCH", 6], ["global exploration", 6],
+  ["LOCAL SEARCH", 6], ["local refinement", 6], ["HYBRID GENETIC ALGORITHM", 6],
+  ["Key takeaway:", 6], ["create, refine, evaluate, and keep better candidates.", 6]
+]);
+const stagedTextNodes09 = Array.from(svg.querySelectorAll("text")).filter(el => stagedText09.has(el.textContent.trim()));
+const direct09 = [
+  [Array.from(svg.querySelectorAll("path")).find(el => el.getAttribute("d") === "M 590 737 L 650 770 L 590 803 L 530 770 Z"), 5],
+  [Array.from(svg.querySelectorAll("path")).find(el => el.getAttribute("d") === "M 650 770 H 738"), 5],
+  [Array.from(svg.querySelectorAll("path")).find(el => el.getAttribute("d") === "M 530 770 H 478"), 5],
+  [svg.querySelector('rect[x="865"][y="812"]'), 6],
+  [svg.querySelector('line[x1="630"][y1="449"]'), 6],
+  [svg.querySelector('line[x1="630"][y1="545"]'), 6]
+];
+const costs = document.getElementById("costs09");
+const parents = document.getElementById("parents09");
+const crossover = document.getElementById("crossover09");
+const token = document.getElementById("swap-token09");
+const local = document.getElementById("local09");
+const decision = document.getElementById("decision09");
+const loop = document.getElementById("loop09");
+const concept = document.getElementById("concept09");
+const costText = document.getElementById("local-cost09");
+const sequence = document.getElementById("sequence09");
+const stepReadout = document.getElementById("step-readout");
+const playButton = document.getElementById("play");
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduced) document.documentElement.classList.add("motion-reduced");
+let step = 0;
+let playing = false;
+let timer = null;
+let motionTimers = [];
+const maxStep = 6;
+const visible = (el, value) => { if (el) el.style.opacity = value; };
+const clearMotionTimers = () => { motionTimers.forEach(clearTimeout); motionTimers = []; };
+const later = (fn, ms) => { const id = setTimeout(fn, reduced ? 0 : ms); motionTimers.push(id); };
+function render09(nextStep) {
+  clearMotionTimers();
+  step = Math.max(0, Math.min(maxStep, nextStep));
+  stepReadout.textContent = "Step " + (step + 1) + " / 7";
+  cards.forEach((card, i) => visible(card, i === 0 || i <= step || step === maxStep ? 1 : 0));
+  staged09.forEach(([el, threshold]) => visible(el, step >= threshold ? 1 : 0));
+  stagedTextNodes09.forEach(el => visible(el, step >= stagedText09.get(el.textContent.trim()) ? 1 : 0));
+  direct09.forEach(([el, threshold]) => visible(el, step >= threshold ? 1 : 0));
+  flow.forEach(item => visible(item, step > 0 ? 1 : 0));
+  visible(costs, 1);
+  visible(parents, step >= 1 ? 1 : 0);
+  visible(crossover, step >= 2 ? 1 : 0);
+  visible(local, step >= 3 ? 1 : 0);
+  visible(decision, step >= 5 ? 1 : 0);
+  visible(loop, step >= 6 ? 1 : 0);
+  visible(concept, step >= 6 ? 1 : 0);
+  if (step < 2) token.setAttribute("transform", "translate(0 0)");
+  if (step === 2) {
+    token.setAttribute("transform", "translate(0 0)");
+    requestAnimationFrame(() => token.setAttribute("transform", "translate(345 6)"));
+  }
+  if (step >= 3) {
+    costText.textContent = "69";
+    sequence.textContent = "69";
+    later(() => { costText.textContent = "63"; sequence.textContent = "69 → 63"; }, 650);
+    later(() => { costText.textContent = "58"; sequence.textContent = "69 → 63 → 58"; }, 1350);
+  } else {
+    costText.textContent = "69";
+    sequence.textContent = "69 → 63 → 58";
+  }
+  document.querySelectorAll(".active-step").forEach(el => el.classList.remove("active-step"));
+  const current = cards[Math.min(step, cards.length - 1)];
+  if (current && step < maxStep) current.classList.add("active-step");
+  if (step === maxStep) svg.classList.add("complete");
+  else svg.classList.remove("complete");
+}
+function pause09() { playing = false; clearInterval(timer); timer = null; playButton.textContent = "Play"; playButton.setAttribute("aria-pressed", "false"); }
+function next09() { if (step < maxStep) render09(step + 1); else pause09(); }
+function previous09() { pause09(); render09(step - 1); }
+function play09() {
+  if (playing) { pause09(); return; }
+  if (step === maxStep) render09(0);
+  playing = true; playButton.textContent = "Pause"; playButton.setAttribute("aria-pressed", "true");
+  timer = setInterval(() => { if (step < maxStep) next09(); else pause09(); }, reduced ? 300 : 3200);
+}
+document.getElementById("previous").addEventListener("click", previous09);
+document.getElementById("next").addEventListener("click", next09);
+playButton.addEventListener("click", play09);
+document.getElementById("reset").addEventListener("click", () => { pause09(); render09(0); });
+document.getElementById("complete").addEventListener("click", () => { pause09(); render09(maxStep); });
+document.addEventListener("keydown", event => {
+  if (event.target.matches("input, textarea, select")) return;
+  if (event.key === "ArrowRight") { event.preventDefault(); next09(); }
+  if (event.key === "ArrowLeft") { event.preventDefault(); previous09(); }
+  if (event.key === " ") { event.preventDefault(); play09(); }
+  if (event.key.toLowerCase() === "r") { event.preventDefault(); pause09(); render09(0); }
+});
+render09(0);
+</script>
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  if (!doc.documentElement || doc.documentElement.dataset.masterBridge === "1") return;
+  doc.documentElement.dataset.masterBridge = "1";
+  var style = doc.createElement("style");
+  style.textContent = "[role=\"toolbar\"], .toolbar, .controls, .controlbar { display:none !important; } html,body { overflow:hidden !important; } body { margin:0 !important; padding:0 !important; }";
+  (doc.head || doc.documentElement).appendChild(style);
+  function progress() {
+    var text = doc.body ? doc.body.textContent : "";
+    var match = text.match(/\bStep\s+(\d+)\s*\/\s*(\d+)\b/i);
+    return match ? { current: Number(match[1]), max: Number(match[2]) } : { current: 1, max: 1 };
+  }
+  function findButton(direction) {
+    var wanted = direction > 0 ? /^next$/i : /^(previous|prev)$/i;
+    return Array.from(doc.querySelectorAll("button")).find(function (button) { return wanted.test(button.textContent.trim()); });
+  }
+  var lastReveal = 0;
+  doc.addEventListener("pointermove", function () {
+    var now = Date.now();
+    if (now - lastReveal > 250) {
+      lastReveal = now;
+      window.parent.postMessage({ source: "master-presentation", type: "reveal" }, "*");
+    }
+  }, { passive: true });
+  doc.addEventListener("keydown", function (event) {
+    if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+    var key = event.key;
+    if (key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "overview" }, "*");
+      return;
+    }
+    if (key.toLowerCase() === "f") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "fullscreen" }, "*");
+      return;
+    }
+    var direction = key === "ArrowRight" || key === "PageDown" ? 1 : key === "ArrowLeft" || key === "PageUp" ? -1 : 0;
+    if (!direction) return;
+    var state = progress();
+    var boundary = direction > 0 ? state.current >= state.max : state.current <= 1;
+    if (event.shiftKey || boundary) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "move", direction: direction, force: event.shiftKey }, "*");
+    } else if (key === "PageDown" || key === "PageUp") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var button = findButton(direction);
+      if (button) button.click();
+    }
+  }, true);
+})();
+</script>
+</body>
+</html>

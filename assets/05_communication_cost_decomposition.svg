@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Where Does the Communication Cost Come From?</title>
+  <desc id="desc">A tree diagram decomposing foundation model training communication into data-parallel gradient synchronization and pipeline-parallel activation transfer.</desc>
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#1b3557" flood-opacity="0.10"/></filter>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#318db2"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#cf7c38"/></marker>
+    <style>
+      .eyebrow { font: 600 14px Inter, Arial, sans-serif; letter-spacing: 2px; fill: #2b789c; }
+      .title { font: 600 34px Inter, Arial, sans-serif; fill: #15263e; }
+      .subtitle { font: 400 18px Inter, Arial, sans-serif; fill: #5e6b7e; }
+      .section { font: 600 19px Inter, Arial, sans-serif; fill: #15263e; }
+      .label { font: 500 16px Inter, Arial, sans-serif; fill: #15263e; }
+      .small { font: 400 13px Inter, Arial, sans-serif; fill: #68758a; }
+      .tiny { font: 400 12px Inter, Arial, sans-serif; fill: #68758a; }
+      .formula { font: 500 22px 'IBM Plex Mono', Consolas, monospace; fill: #15263e; }
+      .panel { fill: #ffffff; stroke: #d9e3ee; stroke-width: 1.5; }
+      .group-blue { fill: #eef8fb; stroke: #9dd1df; stroke-width: 1.5; }
+      .group-orange { fill: #fff7ed; stroke: #e7bb8e; stroke-width: 1.5; }
+      .node-blue { fill: #e0f2f7; stroke: #318db2; stroke-width: 1.5; }
+      .node-orange { fill: #fff0df; stroke: #cf7c38; stroke-width: 1.5; }
+      .connector { stroke: #8ba2b6; stroke-width: 2.5; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#fbfcfe"/>
+  <text x="70" y="58" class="eyebrow">DECENTRALIZED TRAINING / VISUAL 05</text>
+  <text x="70" y="101" class="title">Where Does the Communication Cost Come From?</text>
+  <text x="70" y="134" class="subtitle">The paper decomposes training communication into data-parallel and pipeline-parallel components.</text>
+  <line x1="70" y1="163" x2="1530" y2="163" stroke="#d9e3ee"/>
+
+  <!-- root -->
+  <rect x="475" y="188" width="650" height="110" rx="22" class="panel" filter="url(#shadow)"/>
+  <text x="800" y="220" class="eyebrow" text-anchor="middle">ROOT OBJECTIVE</text>
+  <text x="800" y="257" class="formula" text-anchor="middle">COMM-COST(C1,...,C<tspan baseline-shift="sub" font-size="14">DPP</tspan>)</text>
+  <text x="800" y="280" class="small" text-anchor="middle">total communication for the chosen stage groups</text>
+  <path d="M800 298 L800 335 M800 335 L400 335 L400 370 M800 335 L1200 335 L1200 370" class="connector" marker-end="url(#arrow-blue)"/>
+
+  <!-- central formula band -->
+  <rect x="510" y="330" width="580" height="74" rx="14" fill="#f4f8fc" stroke="#d9e3ee"/>
+  <text x="800" y="360" class="formula" text-anchor="middle">COMM-COST = DATAP-COST</text>
+  <text x="800" y="388" class="formula" text-anchor="middle">+ PIPELINEP-COST</text>
+
+  <!-- left branch -->
+  <rect x="70" y="370" width="670" height="360" rx="22" class="panel" filter="url(#shadow)"/>
+  <rect x="98" y="397" width="190" height="31" rx="15" fill="#e4f4f8" stroke="#9dd1df"/>
+  <text x="193" y="418" class="label" text-anchor="middle" fill="#236b85">DATAP-COST</text>
+  <text x="98" y="460" class="section">Inside one stage group C<tspan baseline-shift="sub" font-size="12">j</tspan></text>
+  <text x="98" y="483" class="small">same stage · different micro-batches</text>
+  <rect x="98" y="510" width="250" height="166" rx="16" class="group-blue"/>
+  <text x="120" y="540" class="label">C<tspan baseline-shift="sub" font-size="12">j</tspan> = { d1, d2, d3 }</text>
+  <g>
+    <circle cx="145" cy="583" r="24" class="node-blue"/><text x="145" y="588" class="label" text-anchor="middle">d1</text>
+    <circle cx="225" cy="583" r="24" class="node-blue"/><text x="225" y="588" class="label" text-anchor="middle">d2</text>
+    <circle cx="305" cy="583" r="24" class="node-blue"/><text x="305" y="588" class="label" text-anchor="middle">d3</text>
+    <path d="M170 583 L200 583" stroke="#318db2" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <path d="M250 583 L280 583" stroke="#318db2" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  </g>
+  <text x="120" y="645" class="tiny">gradient exchange</text>
+  <text x="384" y="516" class="small">Within every C<tspan baseline-shift="sub" font-size="10">j</tspan>:</text>
+  <text x="384" y="544" class="label">find slowest device</text>
+  <text x="384" y="588" class="small">Across groups:</text>
+  <text x="384" y="616" class="label">find slowest C<tspan baseline-shift="sub" font-size="12">j</tspan></text>
+  <path d="M350 593 C363 593 369 593 378 593" stroke="#318db2" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="98" y="704" class="small">Gradient synchronization runs within each stage group.</text>
+
+  <!-- right branch -->
+  <rect x="860" y="370" width="670" height="360" rx="22" class="panel" filter="url(#shadow)"/>
+  <rect x="888" y="397" width="225" height="31" rx="15" fill="#fff0df" stroke="#e7bb8e"/>
+  <text x="1000" y="418" class="label" text-anchor="middle" fill="#9b5c27">PIPELINEP-COST</text>
+  <text x="888" y="460" class="section">Between neighboring stage groups</text>
+  <text x="888" y="483" class="small">C<tspan baseline-shift="sub" font-size="10">j</tspan> → C<tspan baseline-shift="sub" font-size="10">j'</tspan> transfers activations and gradients</text>
+  <rect x="888" y="510" width="235" height="112" rx="16" class="group-orange"/>
+  <text x="912" y="540" class="label">C<tspan baseline-shift="sub" font-size="12">j</tspan></text>
+  <circle cx="935" cy="577" r="20" class="node-orange"/><text x="935" y="582" class="tiny" text-anchor="middle">d1</text>
+  <circle cx="1003" cy="577" r="20" class="node-orange"/><text x="1003" y="582" class="tiny" text-anchor="middle">d2</text>
+  <circle cx="1071" cy="577" r="20" class="node-orange"/><text x="1071" y="582" class="tiny" text-anchor="middle">d3</text>
+  <rect x="1210" y="510" width="235" height="112" rx="16" class="group-orange"/>
+  <text x="1234" y="540" class="label">C<tspan baseline-shift="sub" font-size="12">j'</tspan></text>
+  <circle cx="1257" cy="577" r="20" class="node-orange"/><text x="1257" y="582" class="tiny" text-anchor="middle">d4</text>
+  <circle cx="1325" cy="577" r="20" class="node-orange"/><text x="1325" y="582" class="tiny" text-anchor="middle">d5</text>
+  <circle cx="1393" cy="577" r="20" class="node-orange"/><text x="1393" y="582" class="tiny" text-anchor="middle">d6</text>
+  <path d="M1127 550 C1154 530 1182 530 1208 550" stroke="#cf7c38" stroke-width="2.5" fill="none" marker-end="url(#arrow-orange)"/>
+  <path d="M1208 593 C1182 613 1154 613 1127 593" stroke="#cf7c38" stroke-width="2.5" fill="none" marker-end="url(#arrow-orange)"/>
+  <text x="1168" y="535" class="tiny" text-anchor="middle" fill="#9b5c27">forward activations</text>
+  <text x="1168" y="625" class="tiny" text-anchor="middle" fill="#9b5c27">backward gradients</text>
+  <text x="888" y="663" class="small">Two decisions define the pipeline cost:</text>
+  <g>
+    <rect x="888" y="680" width="134" height="28" rx="14" fill="#f8f2eb" stroke="#e7bb8e"/><text x="955" y="699" class="tiny" text-anchor="middle">1. best matching</text>
+    <path d="M1028 694 L1050 694" stroke="#cf7c38" stroke-width="1.7" marker-end="url(#arrow-orange)"/>
+    <rect x="1058" y="680" width="138" height="28" rx="14" fill="#f8f2eb" stroke="#e7bb8e"/><text x="1127" y="699" class="tiny" text-anchor="middle">2. best ordering</text>
+    <path d="M1202 694 L1224 694" stroke="#cf7c38" stroke-width="1.7" marker-end="url(#arrow-orange)"/>
+    <rect x="1232" y="680" width="180" height="28" rx="14" fill="#f8f2eb" stroke="#e7bb8e"/><text x="1322" y="699" class="tiny" text-anchor="middle">coarsened graph → TSP</text>
+  </g>
+
+  <!-- takeaway -->
+  <rect x="70" y="770" width="1460" height="76" rx="18" fill="#eaf5ef" stroke="#c8e7d6"/>
+  <text x="100" y="801" class="eyebrow" fill="#26724c">KEY TAKEAWAY</text>
+  <text x="100" y="827" class="label">Data parallelism synchronizes gradients within groups; pipeline parallelism transfers activations between groups.</text>
+</svg>

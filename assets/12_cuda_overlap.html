@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12 CUDA Overlap - Animated Visual</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#070d19}body{display:grid;place-items:center;padding:18px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#e6edf7}.frame{width:min(1600px,100vw)}.stage{width:100%;aspect-ratio:16/9;overflow:hidden;background:#0a1020;box-shadow:0 24px 70px rgba(0,0,0,.35)}.stage>svg{display:block;width:100%;height:100%}.controlbar{margin-top:10px;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;padding:8px 10px;background:rgba(17,31,51,.96);border:1px solid #29425f;border-radius:12px}.controlbar button{appearance:none;border:1px solid #3b5875;color:#e6edf7;background:#14263d;border-radius:7px;padding:6px 10px;font:600 12px/1 Inter,system-ui,sans-serif;cursor:pointer}.controlbar button:hover,.controlbar button:focus-visible{border-color:#73dfe1;outline:2px solid rgba(115,223,225,.25);outline-offset:1px}.controlbar button.primary{border-color:#54d9dc;color:#aaf4f0;background:#173b49}.step{margin-right:auto;padding:0 8px;color:#a5b5ca;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.04em}.hint{width:100%;text-align:right;color:#7289a5;font-size:11px}#intro12,#band12,#statusWith12,#trace12,#finalNote12,#serialMb2_12,#playhead12{transition:opacity .8s ease,transform .8s cubic-bezier(.22,.61,.36,1)}#trace12 path{animation:draw12 1.1s ease forwards}@keyframes draw12{to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){#intro12,#band12,#statusWith12,#trace12,#finalNote12,#serialMb2_12,#playhead12{transition:none!important;animation:none!important}}
+</style></head>
+<body><div class="frame"><div class="stage" aria-label="Animated CUDA overlap visual"><svg id="visual12-svg" xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">System Optimization: Hide Computation Inside Communication</title>
+  <desc id="desc">Academic diagram of a generic pipeline stage and three CUDA stream lanes. Receive, compute, and send operations for multiple micro-batches overlap in time, reducing exposed latency in a communication-bound decentralized setting.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1020"/>
+      <stop offset="1" stop-color="#0d1728"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14233a"/>
+      <stop offset="1" stop-color="#101b2e"/>
+    </linearGradient>
+    <linearGradient id="timeline" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b3450"/>
+      <stop offset="1" stop-color="#14263d"/>
+    </linearGradient>
+    <linearGradient id="cyanBlock" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3bc5d7"/>
+      <stop offset="1" stop-color="#5be0da"/>
+    </linearGradient>
+    <linearGradient id="purpleBlock" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8f7cf3"/>
+      <stop offset="1" stop-color="#b69cff"/>
+    </linearGradient>
+    <linearGradient id="orangeBlock" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e78c52"/>
+      <stop offset="1" stop-color="#f4b169"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.22"/>
+    </filter>
+    <marker id="arrowCyan" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#6de2e1"/>
+    </marker>
+    <marker id="arrowMuted" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#7e94ae"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+      .title { fill: #f5f7fb; font-weight: 700; }
+      .body { fill: #e6edf7; font-weight: 500; }
+      .muted { fill: #a5b5ca; font-weight: 400; }
+      .dim { fill: #7289a5; font-weight: 500; }
+      .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+      .smallcaps { letter-spacing: 2px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <path d="M64 184 H1536" stroke="#263a55" stroke-width="1"/>
+  <rect x="64" y="52" width="7" height="91" rx="3.5" fill="#56d8db"/>
+
+  <text x="88" y="73" class="sans smallcaps" font-size="15" fill="#72dfe1">DECENTRALIZED TRAINING OF FOUNDATION MODELS</text>
+  <text x="88" y="121" class="sans title" font-size="43">System Optimization: Hide Computation Inside Communication</text>
+  <text x="88" y="156" class="sans muted" font-size="20">Each pipeline stage overlaps receiving, computation, and sending using separate CUDA streams.</text>
+
+  <!-- Left: generic pipeline stage -->
+  <rect x="64" y="205" width="406" height="512" rx="24" fill="url(#panel)" stroke="#29425f" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="92" y="242" class="sans smallcaps" font-size="14" fill="#a9b9ce">GENERIC PIPELINE STAGE</text>
+  <rect x="370" y="224" width="68" height="28" rx="14" fill="#17384b" stroke="#3ccbd4" stroke-width="1"/>
+  <text x="404" y="243" text-anchor="middle" class="sans" font-size="14" fill="#83e7e3" font-weight="700">stage j</text>
+
+  <text x="96" y="276" class="sans smallcaps" font-size="12" fill="#68dfe0">FORWARD</text>
+  <text x="295" y="276" class="sans smallcaps" font-size="12" fill="#c4b6ff">BACKWARD</text>
+
+  <!-- Forward flow -->
+  <rect x="92" y="291" width="148" height="43" rx="12" fill="#1b2f47" stroke="#48627c"/>
+  <text x="166" y="318" text-anchor="middle" class="sans body" font-size="15">Stage j−1</text>
+  <path d="M166 335 V362" stroke="#6de2e1" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <text x="100" y="355" class="sans dim" font-size="11">activation</text>
+  <rect x="92" y="372" width="148" height="48" rx="12" fill="#153942" stroke="#42ccd3" stroke-width="1.3"/>
+  <text x="166" y="402" text-anchor="middle" class="sans body" font-size="16" font-weight="700">RECEIVE</text>
+  <path d="M166 421 V444" stroke="#6de2e1" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="92" y="454" width="148" height="48" rx="12" fill="#292451" stroke="#9586f4" stroke-width="1.3"/>
+  <text x="166" y="484" text-anchor="middle" class="sans body" font-size="16" font-weight="700">COMPUTE</text>
+  <path d="M166 503 V526" stroke="#6de2e1" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="92" y="536" width="148" height="48" rx="12" fill="#4a3024" stroke="#e8a05e" stroke-width="1.3"/>
+  <text x="166" y="566" text-anchor="middle" class="sans body" font-size="16" font-weight="700">SEND</text>
+  <path d="M166 585 V608" stroke="#6de2e1" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="92" y="618" width="148" height="43" rx="12" fill="#1b2f47" stroke="#48627c"/>
+  <text x="166" y="645" text-anchor="middle" class="sans body" font-size="15">Stage j+1</text>
+
+  <!-- Backward flow -->
+  <rect x="284" y="291" width="158" height="43" rx="12" fill="#1b2f47" stroke="#48627c"/>
+  <text x="363" y="318" text-anchor="middle" class="sans body" font-size="15">Stage j+1</text>
+  <path d="M363 335 V362" stroke="#c0b1ff" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <text x="291" y="355" class="sans dim" font-size="11">activation gradient</text>
+  <rect x="284" y="372" width="158" height="48" rx="12" fill="#153942" stroke="#42ccd3" stroke-width="1.3"/>
+  <text x="363" y="402" text-anchor="middle" class="sans body" font-size="16" font-weight="700">RECEIVE</text>
+  <path d="M363 421 V444" stroke="#c0b1ff" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="284" y="454" width="158" height="48" rx="12" fill="#292451" stroke="#9586f4" stroke-width="1.3"/>
+  <text x="363" y="484" text-anchor="middle" class="sans body" font-size="14" font-weight="700">BACKWARD COMPUTE</text>
+  <path d="M363 503 V526" stroke="#c0b1ff" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="284" y="536" width="158" height="48" rx="12" fill="#4a3024" stroke="#e8a05e" stroke-width="1.3"/>
+  <text x="363" y="566" text-anchor="middle" class="sans body" font-size="16" font-weight="700">SEND</text>
+  <path d="M363 585 V608" stroke="#c0b1ff" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="284" y="618" width="158" height="43" rx="12" fill="#1b2f47" stroke="#48627c"/>
+  <text x="363" y="645" text-anchor="middle" class="sans body" font-size="15">Stage j−1</text>
+
+  <!-- Right: CUDA stream timeline -->
+  <rect x="500" y="205" width="1036" height="512" rx="24" fill="url(#panel)" stroke="#29425f" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="530" y="242" class="sans smallcaps" font-size="14" fill="#a9b9ce">THREE CUDA STREAMS • PIPELINE VIEW</text>
+  <text x="530" y="264" class="sans muted" font-size="15">Same stage j, with multiple micro-batches in flight</text>
+  <circle cx="1410" cy="238" r="6" fill="#56d8db"/>
+  <text x="1425" y="243" class="sans muted" font-size="13">overlap</text>
+
+  <text x="724" y="286" class="sans dim" font-size="12">time →</text>
+  <line x1="785" y1="291" x2="1473" y2="291" stroke="#55708d" stroke-width="1"/>
+  <g class="sans dim" font-size="11">
+    <text x="785" y="282">t0</text><text x="899" y="282">t1</text><text x="1013" y="282">t2</text><text x="1127" y="282">t3</text><text x="1241" y="282">t4</text><text x="1355" y="282">t5</text><text x="1460" y="282">t6</text>
+  </g>
+  <g stroke="#29445f" stroke-width="1" stroke-dasharray="3 7">
+    <line x1="785" y1="296" x2="785" y2="575"/><line x1="899" y1="296" x2="899" y2="575"/><line x1="1013" y1="296" x2="1013" y2="575"/><line x1="1127" y1="296" x2="1127" y2="575"/><line x1="1241" y1="296" x2="1241" y2="575"/><line x1="1355" y1="296" x2="1355" y2="575"/><line x1="1469" y1="296" x2="1469" y2="575"/>
+  </g>
+
+  <rect x="530" y="303" width="218" height="70" rx="14" fill="#11283c" stroke="#244863"/>
+  <rect x="530" y="303" width="6" height="70" rx="3" fill="#4fd7da"/>
+  <text x="552" y="329" class="sans body" font-size="15" font-weight="700">CUDA Stream 1</text>
+  <text x="552" y="351" class="sans muted" font-size="14">Receive</text>
+  <text x="552" y="367" class="sans dim" font-size="11">activations / gradients</text>
+  <rect x="785" y="303" width="688" height="70" rx="14" fill="url(#timeline)" stroke="#244863"/>
+  <rect x="805" y="319" width="105" height="38" rx="10" fill="url(#cyanBlock)"/>
+  <rect x="921" y="319" width="105" height="38" rx="10" fill="url(#cyanBlock)"/>
+  <rect x="1037" y="319" width="105" height="38" rx="10" fill="url(#cyanBlock)"/>
+  <text x="857" y="343" text-anchor="middle" class="sans" font-size="13" fill="#08212b" font-weight="800">MB 2</text>
+  <text x="973" y="343" text-anchor="middle" class="sans" font-size="13" fill="#08212b" font-weight="800">MB 3</text>
+  <text x="1089" y="343" text-anchor="middle" class="sans" font-size="13" fill="#08212b" font-weight="800">MB 4</text>
+
+  <rect x="530" y="389" width="218" height="70" rx="14" fill="#11283c" stroke="#244863"/>
+  <rect x="530" y="389" width="6" height="70" rx="3" fill="#a48df8"/>
+  <text x="552" y="415" class="sans body" font-size="15" font-weight="700">CUDA Stream 2</text>
+  <text x="552" y="437" class="sans muted" font-size="14">Compute</text>
+  <text x="552" y="453" class="sans dim" font-size="11">forward / backward</text>
+  <rect x="785" y="389" width="688" height="70" rx="14" fill="url(#timeline)" stroke="#244863"/>
+  <rect x="863" y="405" width="105" height="38" rx="10" fill="url(#purpleBlock)"/>
+  <rect x="979" y="405" width="105" height="38" rx="10" fill="url(#purpleBlock)"/>
+  <rect x="1095" y="405" width="105" height="38" rx="10" fill="url(#purpleBlock)"/>
+  <rect x="1211" y="405" width="105" height="38" rx="10" fill="url(#purpleBlock)"/>
+  <text x="915" y="429" text-anchor="middle" class="sans" font-size="13" fill="#17152c" font-weight="800">MB 1</text>
+  <text x="1031" y="429" text-anchor="middle" class="sans" font-size="13" fill="#17152c" font-weight="800">MB 2</text>
+  <text x="1147" y="429" text-anchor="middle" class="sans" font-size="13" fill="#17152c" font-weight="800">MB 3</text>
+  <text x="1263" y="429" text-anchor="middle" class="sans" font-size="13" fill="#17152c" font-weight="800">MB 4</text>
+
+  <rect x="530" y="475" width="218" height="70" rx="14" fill="#11283c" stroke="#244863"/>
+  <rect x="530" y="475" width="6" height="70" rx="3" fill="#f1a864"/>
+  <text x="552" y="501" class="sans body" font-size="15" font-weight="700">CUDA Stream 3</text>
+  <text x="552" y="523" class="sans muted" font-size="14">Send</text>
+  <text x="552" y="539" class="sans dim" font-size="11">activations / gradients</text>
+  <rect x="785" y="475" width="688" height="70" rx="14" fill="url(#timeline)" stroke="#244863"/>
+  <rect x="921" y="491" width="105" height="38" rx="10" fill="url(#orangeBlock)"/>
+  <rect x="1037" y="491" width="105" height="38" rx="10" fill="url(#orangeBlock)"/>
+  <rect x="1153" y="491" width="105" height="38" rx="10" fill="url(#orangeBlock)"/>
+  <rect x="1269" y="491" width="105" height="38" rx="10" fill="url(#orangeBlock)"/>
+  <text x="973" y="515" text-anchor="middle" class="sans" font-size="12" fill="#2c1c12" font-weight="800">prev. MB</text>
+  <text x="1089" y="515" text-anchor="middle" class="sans" font-size="13" fill="#2c1c12" font-weight="800">MB 1</text>
+  <text x="1205" y="515" text-anchor="middle" class="sans" font-size="13" fill="#2c1c12" font-weight="800">MB 2</text>
+  <text x="1321" y="515" text-anchor="middle" class="sans" font-size="13" fill="#2c1c12" font-weight="800">MB 3</text>
+
+  <!-- Before/after comparison -->
+  <line x1="530" y1="574" x2="1473" y2="574" stroke="#2b4761"/>
+  <text x="530" y="600" class="sans smallcaps" font-size="12" fill="#a9b9ce">WITHOUT OVERLAP</text>
+  <rect x="530" y="612" width="92" height="30" rx="8" fill="#276b77"/>
+  <rect x="622" y="612" width="103" height="30" rx="8" fill="#5a4da2"/>
+  <rect x="725" y="612" width="80" height="30" rx="8" fill="#9a6038"/>
+  <text x="576" y="632" text-anchor="middle" class="sans" font-size="11" fill="#e9fbfc">receive</text>
+  <text x="673" y="632" text-anchor="middle" class="sans" font-size="11" fill="#f2efff">compute</text>
+  <text x="765" y="632" text-anchor="middle" class="sans" font-size="11" fill="#fff2e9">send</text>
+  <text x="530" y="660" class="sans mono muted" font-size="14">T_receive + T_compute + T_send</text>
+
+  <text x="938" y="600" class="sans smallcaps" font-size="12" fill="#a9b9ce">AFTER • OVERLAP</text>
+  <rect x="938" y="612" width="320" height="30" rx="8" fill="#276b77" opacity="0.88"/>
+  <rect x="1016" y="612" width="212" height="30" rx="8" fill="#5a4da2" opacity="0.85"/>
+  <rect x="1138" y="612" width="240" height="30" rx="8" fill="#9a6038" opacity="0.85"/>
+  <text x="1160" y="631" text-anchor="middle" class="sans" font-size="11" fill="#eef4fb" font-weight="700">receive + compute + send overlap</text>
+  <text x="938" y="660" class="sans muted" font-size="13">Effective time can approach the dominant communication time</text>
+  <text x="938" y="678" class="sans dim" font-size="12">when sufficient overlap is possible.</text>
+
+  <rect x="530" y="687" width="307" height="24" rx="12" fill="#4b3520" stroke="#a86f3e"/>
+  <text x="683" y="704" text-anchor="middle" class="sans" font-size="11" fill="#ffd09b" font-weight="700">DECENTRALIZED SCENARIO → COMMUNICATION-BOUND</text>
+  <text x="860" y="704" class="sans muted" font-size="13">GPU computation can often be hidden during long communication periods.</text>
+
+  <!-- Bottom takeaway -->
+  <rect x="64" y="750" width="1472" height="98" rx="22" fill="#10283b" stroke="#2b5d6b" stroke-width="1.2"/>
+  <circle cx="102" cy="799" r="19" fill="#1d5a66" stroke="#61dfe0" stroke-width="1.2"/>
+  <path d="M94 800 L100 806 L111 792" fill="none" stroke="#b5ffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="138" y="782" class="sans smallcaps" font-size="12" fill="#70dfe2">KEY TAKEAWAY</text>
+  <text x="138" y="811" class="sans title" font-size="21">The scheduler improves placement, while the runtime further reduces exposed latency</text>
+  <text x="138" y="835" class="sans body" font-size="19">by overlapping communication with computation.</text>
+  <text x="1280" y="784" text-anchor="middle" class="sans dim" font-size="11">PAPER SYSTEM OPTIMIZATION</text>
+  <text x="1280" y="808" text-anchor="middle" class="sans" font-size="14" fill="#86dfe2">receive  •  compute  •  send</text>
+  <text x="1280" y="831" text-anchor="middle" class="sans muted" font-size="13">three streams, one stage</text>
+
+<g id="motion12" pointer-events="none">
+  <g id="intro12">
+    <rect x="520" y="276" width="952" height="410" rx="16" fill="#101b2e" stroke="#29425f" stroke-width="1.5"/>
+    <text x="560" y="317" class="sans smallcaps" font-size="14" fill="#f1a864">NON-OVERLAPPED EXECUTION</text>
+    <text x="560" y="342" class="sans muted" font-size="16">communication + computation exposed</text>
+    <line x1="650" y1="435" x2="1415" y2="435" stroke="#48627c"/>
+    <g class="sans dim" font-size="11"><text x="650" y="426">t0</text><text x="778" y="426">t1</text><text x="906" y="426">t2</text><text x="1034" y="426">t3</text><text x="1162" y="426">t4</text><text x="1290" y="426">t5</text><text x="1405" y="426">t6</text></g>
+    <rect x="650" y="462" width="750" height="56" rx="12" fill="#24364b"/>
+    <rect x="650" y="543" width="750" height="56" rx="12" fill="#24364b" opacity=".52"/>
+    <text x="570" y="496" class="sans body" font-size="15" font-weight="700">one stream</text>
+    <text x="570" y="577" class="sans muted" font-size="14">idle gaps</text>
+    <g class="sans" font-size="11" font-weight="700">
+      <g id="serialMb1_12"><rect x="660" y="470" width="110" height="40" rx="9" fill="#3bc5d7"/><text x="715" y="496" text-anchor="middle" fill="#08212b">Receive MB1</text><rect x="788" y="470" width="110" height="40" rx="9" fill="#8f7cf3"/><text x="843" y="496" text-anchor="middle" fill="#17152c">Compute MB1</text><rect x="916" y="470" width="110" height="40" rx="9" fill="#e78c52"/><text x="971" y="496" text-anchor="middle" fill="#2c1c12">Send MB1</text></g>
+      <g id="serialMb2_12" opacity="0"><rect x="1044" y="470" width="110" height="40" rx="9" fill="#3bc5d7"/><text x="1099" y="496" text-anchor="middle" fill="#08212b">Receive MB2</text><rect x="1172" y="470" width="110" height="40" rx="9" fill="#8f7cf3"/><text x="1227" y="496" text-anchor="middle" fill="#17152c">Compute MB2</text><rect x="1300" y="470" width="110" height="40" rx="9" fill="#e78c52"/><text x="1355" y="496" text-anchor="middle" fill="#2c1c12">Send MB2</text></g>
+    </g>
+    <text x="650" y="626" class="sans dim" font-size="13">Receive → Compute → Send • then the next micro-batch</text>
+    <line id="playhead12" x1="660" y1="447" x2="660" y2="610" stroke="#f5f7fb" stroke-width="2.5"/><circle cx="660" cy="447" r="5" fill="#f5f7fb"/>
+  </g>
+  <rect id="band12" x="1048" y="297" width="185" height="255" rx="12" fill="#8debed" opacity="0" stroke="#8debed" stroke-width="1.5"/>
+  <text id="statusWith12" x="910" y="264" class="sans" font-size="13" fill="#8debed" font-weight="700" opacity="0">With overlap: much of computation hidden underneath communication</text>
+  <g id="trace12" opacity="0"><path d="M166 335 V362 M166 421 V444 M166 503 V526 M166 585 V608 M363 335 V362 M363 421 V444 M363 503 V526 M363 585 V608" fill="none" stroke="#b5ffff" stroke-width="3" stroke-dasharray="24 180" stroke-dashoffset="204"/></g>
+  <text id="finalNote12" x="1110" y="875" text-anchor="middle" class="sans" font-size="14" fill="#86dfe2" font-weight="700" opacity="0">Receive, compute, and send can proceed concurrently on separate CUDA streams.</text>
+</g></svg>
+
+</div>
+<div class="controlbar" role="toolbar" aria-label="Presentation controls"><span class="step" id="step12">Step 1 / 6</span><button id="prev12" type="button">Previous</button><button id="next12" type="button">Next</button><button id="play12" type="button" class="primary">Play</button><button id="reset12" type="button">Reset</button><button id="complete12" type="button">Show Complete View</button><span class="hint">Right/Left Arrow · Space · R</span></div></div>
+<script>
+(function(){var step=0,timer=null,playing=false,total=6,reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;var intro=document.getElementById("intro12"),mb2=document.getElementById("serialMb2_12"),head=document.getElementById("playhead12"),band=document.getElementById("band12"),without=document.querySelector("#intro12 text:nth-of-type(2)"),withText=document.getElementById("statusWith12"),trace=document.getElementById("trace12"),note=document.getElementById("finalNote12"),indicator=document.getElementById("step12"),playButton=document.getElementById("play12"),xs=[660,915,1355,1160,1220,1220];
+function op(n,v){if(n)n.setAttribute("opacity",String(v))}function stop(){playing=false;if(timer){clearInterval(timer);timer=null}playButton.textContent="Play"}function state(n){step=Math.max(0,Math.min(total-1,n));indicator.textContent="Step "+(step+1)+" / "+total;op(intro,step<=2?(step===0?1:.88):(step===3?.42:0));op(mb2,step>=1&&step<=2?1:0);op(band,step===4?1:0);op(without,step<=2?1:0);op(withText,step>=3&&step<5?1:0);op(trace,step===0||step===3?1:0);op(note,step===5?1:0);head.style.transform="translateX("+(xs[step]-660)+"px)";if(step===5)stop()}function next(){if(step<total-1)state(step+1);else stop()}function prev(){state(step-1)}function reset(){stop();state(0)}function play(){if(playing){stop();return}if(step>=total-1)state(0);playing=true;playButton.textContent="Pause";timer=setInterval(function(){if(step>=total-1){stop();return}next()},reduced?2200:4700)}document.getElementById("prev12").onclick=prev;document.getElementById("next12").onclick=next;document.getElementById("play12").onclick=play;document.getElementById("reset12").onclick=reset;document.getElementById("complete12").onclick=function(){stop();state(5)};document.addEventListener("keydown",function(e){if(e.target&&/input|textarea|select/i.test(e.target.tagName))return;if(e.key==="ArrowRight"){e.preventDefault();next()}if(e.key==="ArrowLeft"){e.preventDefault();prev()}if(e.key===" "){e.preventDefault();play()}if(e.key.toLowerCase()==="r"){e.preventDefault();reset()}});state(0)}());
+</script><script>
+(function () {
+  "use strict";
+  var doc = document;
+  if (!doc.documentElement || doc.documentElement.dataset.masterBridge === "1") return;
+  doc.documentElement.dataset.masterBridge = "1";
+  var style = doc.createElement("style");
+  style.textContent = "[role=\"toolbar\"], .toolbar, .controls, .controlbar { display:none !important; } html,body { overflow:hidden !important; } body { margin:0 !important; padding:0 !important; }";
+  (doc.head || doc.documentElement).appendChild(style);
+  function progress() {
+    var text = doc.body ? doc.body.textContent : "";
+    var match = text.match(/\bStep\s+(\d+)\s*\/\s*(\d+)\b/i);
+    return match ? { current: Number(match[1]), max: Number(match[2]) } : { current: 1, max: 1 };
+  }
+  function findButton(direction) {
+    var wanted = direction > 0 ? /^next$/i : /^(previous|prev)$/i;
+    return Array.from(doc.querySelectorAll("button")).find(function (button) { return wanted.test(button.textContent.trim()); });
+  }
+  var lastReveal = 0;
+  doc.addEventListener("pointermove", function () {
+    var now = Date.now();
+    if (now - lastReveal > 250) {
+      lastReveal = now;
+      window.parent.postMessage({ source: "master-presentation", type: "reveal" }, "*");
+    }
+  }, { passive: true });
+  doc.addEventListener("keydown", function (event) {
+    if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+    var key = event.key;
+    if (key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "overview" }, "*");
+      return;
+    }
+    if (key.toLowerCase() === "f") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "fullscreen" }, "*");
+      return;
+    }
+    var direction = key === "ArrowRight" || key === "PageDown" ? 1 : key === "ArrowLeft" || key === "PageUp" ? -1 : 0;
+    if (!direction) return;
+    var state = progress();
+    var boundary = direction > 0 ? state.current >= state.max : state.current <= 1;
+    if (event.shiftKey || boundary) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "move", direction: direction, force: event.shiftKey }, "*");
+    } else if (key === "PageDown" || key === "PageUp") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var button = findButton(direction);
+      if (button) button.click();
+    }
+  }, true);
+})();
+</script>
+</body></html>

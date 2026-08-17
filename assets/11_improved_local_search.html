@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual 11 - Improved Local Search</title>
+<style>
+html,body{margin:0;min-height:100%;background:#e5ebf4;color:#172033;font-family:Arial,Helvetica,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;padding:10px;box-sizing:border-box}
+#stage{width:min(1600px,100%);aspect-ratio:16/9;position:relative}
+#stage svg{display:block;width:100%;height:auto}
+.controls{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0 0;padding:7px 9px;background:rgba(247,249,252,.96);border:1px solid #c9d4e3;border-radius:10px;box-shadow:0 3px 12px rgba(24,36,63,.10);font-size:13px}
+.controls button{font:500 13px Arial,Helvetica,sans-serif;color:#172033;background:#f7f9fc;border:1px solid #b6c2d4;border-radius:6px;padding:5px 9px;cursor:pointer}
+.controls button:hover,.controls button:focus-visible{border-color:#2f5eff;outline:2px solid #b8c8ff;outline-offset:1px}
+.controls button[aria-pressed="true"]{background:#eef3ff;border-color:#2f5eff}
+#step-readout{min-width:72px;text-align:center;color:#5e6b85;font-variant-numeric:tabular-figures}
+#viz .motion-note{font:500 15px Arial,Helvetica,sans-serif;fill:#2f5eff}
+#viz .slow-note{font:500 13px Arial,Helvetica,sans-serif;fill:#d45161}
+#viz .move-label{font:500 15px Arial,Helvetica,sans-serif;fill:#ffffff}
+#viz .compare-label{font:500 15px Arial,Helvetica,sans-serif;fill:#5e6b85}
+#viz .compare-paper{font:500 15px Arial,Helvetica,sans-serif;fill:#18824f}
+#viz .final-note{font:500 15px Arial,Helvetica,sans-serif;fill:#18824f}
+#viz .active-step{filter:url(#shadow)}
+#viz #move-d111,#viz #move-d1p11{transition:transform 1000ms ease-in-out}
+#viz #cross-fast-a11{transition:d 800ms ease-in-out}
+.motion-reduced #viz *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){#viz #match-dot11{animation:none}}
+@media (max-width:600px){.controls{font-size:12px}.controls button{font-size:12px;padding:5px 7px}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Animated Visual 11: Improved Local Search"></main>
+<nav class="controls" aria-label="Presentation controls">
+<button type="button" id="previous">Previous</button>
+<button type="button" id="next">Next</button>
+<button type="button" id="play" aria-pressed="false">Play</button>
+<button type="button" id="reset">Reset</button>
+<button type="button" id="complete">Show Complete View</button>
+<span id="step-readout" aria-live="polite">Step 1 / 9</span>
+</nav>
+<script>
+const stage = document.getElementById("stage");
+const markup = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1600\" height=\"900\" viewBox=\"0 0 1600 900\" role=\"img\" aria-labelledby=\"title desc\">\n  <title id=\"title\">Improved Local Search: Turn Fast Internal Links into Fast Pipeline Links</title>\n  <desc id=\"desc\">A before and after graph-partition diagram shows four candidate swaps and how moving one endpoint converts fast internal links into useful pipeline matching links.</desc>\n  <defs>\n    <filter id=\"shadow\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feDropShadow dx=\"0\" dy=\"5\" stdDeviation=\"7\" flood-color=\"#18243f\" flood-opacity=\"0.12\"/></filter>\n    <marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#65738b\"/></marker>\n    <marker id=\"arrow-green\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#27a267\"/></marker>\n    <linearGradient id=\"beforeBg\" x1=\"0\" x2=\"1\" y1=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fafbfe\"/><stop offset=\"1\" stop-color=\"#f2f5fa\"/></linearGradient>\n    <linearGradient id=\"afterBg\" x1=\"0\" x2=\"1\" y1=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f0fbf5\"/><stop offset=\"1\" stop-color=\"#f7fcf9\"/></linearGradient>\n    <style>\n      .bg { fill:#f7f9fc; }\n      .ink { fill:#172033; }\n      .muted { fill:#5e6b85; }\n      .title { font:500 32px Arial, Helvetica, sans-serif; }\n      .subtitle { font:400 18px Arial, Helvetica, sans-serif; }\n      .label { font:500 15px Arial, Helvetica, sans-serif; letter-spacing:.35px; }\n      .body { font:400 17px Arial, Helvetica, sans-serif; }\n      .small { font:400 14px Arial, Helvetica, sans-serif; }\n      .tiny { font:500 12px Arial, Helvetica, sans-serif; letter-spacing:.45px; }\n      .step { font:500 13px Arial, Helvetica, sans-serif; letter-spacing:1.2px; }\n      .node { stroke:#ffffff; stroke-width:3; }\n      .faint { fill:#b9c2d0; stroke:#ffffff; stroke-width:2; }\n      .fast { fill:none; stroke:#27a267; stroke-width:7; stroke-linecap:round; }\n      .fastAfter { fill:none; stroke:#27a267; stroke-width:4; stroke-dasharray:9 6; }\n      .neutralEdge { fill:none; stroke:#8d99ab; stroke-width:2.5; }\n      .partition { stroke:#d7dfeb; stroke-width:2; }\n      .group1 { fill:#7c3aed; }\n      .group2 { fill:#2563eb; }\n      .greenText { fill:#18824f; }\n    </style>\n  </defs>\n\n  <rect class=\"bg\" width=\"1600\" height=\"900\"/>\n  <text x=\"70\" y=\"68\" class=\"title ink\">Improved Local Search: Turn Fast Internal Links into Fast Pipeline Links</text>\n  <text x=\"70\" y=\"101\" class=\"subtitle muted\">The paper designs swaps around the fastest links because pipeline communication can exploit them after the swap.</text>\n  <text x=\"1530\" y=\"68\" text-anchor=\"end\" class=\"tiny muted\">VISUAL 11</text>\n  <g transform=\"translate(70 128)\">\n    <rect width=\"1460\" height=\"48\" rx=\"12\" fill=\"#eef9f3\" stroke=\"#b5dfc7\" stroke-width=\"2\"/>\n    <text x=\"24\" y=\"31\" class=\"label\" fill=\"#18824f\">PAPER-TAILORED HEURISTIC</text>\n    <text x=\"1380\" y=\"31\" text-anchor=\"end\" class=\"small muted\">targeted candidate improvement, not a guarantee of global optimality</text>\n  </g>\n\n  <!-- before section -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"70\" y=\"210\" width=\"555\" height=\"430\" rx=\"20\" fill=\"url(#beforeBg)\" stroke=\"#d7dfeb\" stroke-width=\"2\"/>\n  </g>\n  <text x=\"100\" y=\"247\" class=\"step muted\">BEFORE</text>\n  <text x=\"100\" y=\"280\" class=\"label ink\">Fastest internal links in two groups</text>\n\n  <rect x=\"100\" y=\"313\" width=\"232\" height=\"196\" rx=\"16\" fill=\"#faf8ff\" class=\"partition\"/>\n  <rect x=\"363\" y=\"313\" width=\"232\" height=\"196\" rx=\"16\" fill=\"#f5f8ff\" class=\"partition\"/>\n  <text x=\"122\" y=\"345\" class=\"label\" fill=\"#7c3aed\">C<tspan baseline-shift=\"sub\" font-size=\"11\">j</tspan></text>\n  <text x=\"385\" y=\"345\" class=\"label\" fill=\"#2563eb\">C<tspan baseline-shift=\"sub\" font-size=\"11\">j'</tspan></text>\n  <!-- faint other devices -->\n  <circle cx=\"140\" cy=\"465\" r=\"12\" class=\"faint\"/><circle cx=\"290\" cy=\"465\" r=\"12\" class=\"faint\"/>\n  <circle cx=\"403\" cy=\"465\" r=\"12\" class=\"faint\"/><circle cx=\"553\" cy=\"465\" r=\"12\" class=\"faint\"/>\n  <text x=\"140\" y=\"469\" text-anchor=\"middle\" class=\"tiny muted\">Â·</text><text x=\"290\" y=\"469\" text-anchor=\"middle\" class=\"tiny muted\">Â·</text><text x=\"403\" y=\"469\" text-anchor=\"middle\" class=\"tiny muted\">Â·</text><text x=\"553\" y=\"469\" text-anchor=\"middle\" class=\"tiny muted\">Â·</text>\n  <!-- first fast pair -->\n  <line x1=\"181\" y1=\"408\" x2=\"250\" y2=\"408\" class=\"fast\"/>\n  <circle cx=\"181\" cy=\"408\" r=\"24\" fill=\"#7c3aed\" class=\"node\"/><text x=\"181\" y=\"414\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">d1</text>\n  <circle cx=\"250\" cy=\"408\" r=\"24\" fill=\"#7c3aed\" class=\"node\"/><text x=\"250\" y=\"414\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">d2</text>\n  <text x=\"216\" y=\"382\" text-anchor=\"middle\" class=\"small greenText\">fastest internal link in C<tspan baseline-shift=\"sub\" font-size=\"10\">j</tspan></text>\n  <!-- second fast pair -->\n  <line x1=\"444\" y1=\"408\" x2=\"513\" y2=\"408\" class=\"fast\"/>\n  <circle cx=\"444\" cy=\"408\" r=\"24\" fill=\"#2563eb\" class=\"node\"/><text x=\"444\" y=\"414\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">d1'</text>\n  <circle cx=\"513\" cy=\"408\" r=\"24\" fill=\"#2563eb\" class=\"node\"/><text x=\"513\" y=\"414\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">d2'</text>\n  <text x=\"478\" y=\"382\" text-anchor=\"middle\" class=\"small greenText\">fastest internal link in C<tspan baseline-shift=\"sub\" font-size=\"10\">j'</tspan></text>\n\n  <g transform=\"translate(100 540)\">\n    <rect width=\"495\" height=\"76\" rx=\"13\" fill=\"#fff8e9\" stroke=\"#e8d28f\" stroke-width=\"2\"/>\n    <text x=\"20\" y=\"28\" class=\"label\" fill=\"#a46a14\">OBSERVATION 1</text>\n    <text x=\"20\" y=\"53\" class=\"small ink\">Data-parallel cost is mainly governed by the slowest bottleneck.</text>\n  </g>\n  <text x=\"100\" y=\"668\" class=\"body ink\">FAST edge &#8800; current DP bottleneck</text>\n  <text x=\"100\" y=\"692\" class=\"small muted\">Removing one endpoint often does not dramatically change DP cost.</text>\n\n  <!-- swap candidates -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"650\" y=\"210\" width=\"300\" height=\"430\" rx=\"20\" fill=\"#ffffff\" stroke=\"#d7dfeb\" stroke-width=\"2\"/>\n  </g>\n  <text x=\"680\" y=\"247\" class=\"step muted\">CANDIDATE SWAPS</text>\n  <text x=\"680\" y=\"280\" class=\"label ink\">Exactly four possibilities</text>\n  <g transform=\"translate(680 320)\">\n    <rect width=\"240\" height=\"54\" rx=\"10\" fill=\"#edf9f3\" stroke=\"#27a267\" stroke-width=\"3\"/><circle cx=\"25\" cy=\"27\" r=\"7\" fill=\"#27a267\"/><text x=\"132\" y=\"35\" text-anchor=\"middle\" class=\"body greenText\">d1 &#8596; d1'</text>\n    <rect y=\"68\" width=\"240\" height=\"54\" rx=\"10\" fill=\"#f4f6fa\" stroke=\"#d7dfeb\"/><text x=\"120\" y=\"103\" text-anchor=\"middle\" class=\"body ink\">d1 &#8596; d2'</text>\n    <rect y=\"136\" width=\"240\" height=\"54\" rx=\"10\" fill=\"#f4f6fa\" stroke=\"#d7dfeb\"/><text x=\"120\" y=\"171\" text-anchor=\"middle\" class=\"body ink\">d2 &#8596; d1'</text>\n    <rect y=\"204\" width=\"240\" height=\"54\" rx=\"10\" fill=\"#f4f6fa\" stroke=\"#d7dfeb\"/><text x=\"120\" y=\"239\" text-anchor=\"middle\" class=\"body ink\">d2 &#8596; d2'</text>\n  </g>\n  <path d=\"M 920 347 H 972\" stroke=\"#27a267\" stroke-width=\"3\" fill=\"none\" marker-end=\"url(#arrow-green)\"/>\n  <text x=\"946\" y=\"335\" text-anchor=\"middle\" class=\"tiny greenText\">apply</text>\n\n  <!-- after section -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"975\" y=\"210\" width=\"555\" height=\"430\" rx=\"20\" fill=\"url(#afterBg)\" stroke=\"#b5dfc7\" stroke-width=\"2\"/>\n  </g>\n  <text x=\"1005\" y=\"247\" class=\"step muted\">AFTER: d1 &#8596; d1'</text>\n  <text x=\"1005\" y=\"280\" class=\"label ink\">A fast internal link becomes a cross-group link</text>\n  <rect x=\"1005\" y=\"313\" width=\"232\" height=\"196\" rx=\"16\" fill=\"#faf8ff\" class=\"partition\"/>\n  <rect x=\"1268\" y=\"313\" width=\"232\" height=\"196\" rx=\"16\" fill=\"#f5f8ff\" class=\"partition\"/>\n  <text x=\"1027\" y=\"345\" class=\"label\" fill=\"#7c3aed\">C<tspan baseline-shift=\"sub\" font-size=\"11\">j</tspan></text>\n  <text x=\"1290\" y=\"345\" class=\"label\" fill=\"#2563eb\">C<tspan baseline-shift=\"sub\" font-size=\"11\">j'</tspan></text>\n  <!-- after nodes -->\n  <line x1=\"1086\" y1=\"408\" x2=\"1155\" y2=\"408\" class=\"fastAfter\"/>\n  <circle cx=\"1086\" cy=\"408\" r=\"24\" fill=\"#2563eb\" class=\"node\"/><text x=\"1086\" y=\"414\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">d1'</text>\n  <circle cx=\"1155\" cy=\"408\" r=\"24\" fill=\"#7c3aed\" class=\"node\"/><text x=\"1155\" y=\"414\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">d2</text>\n  <line x1=\"1349\" y1=\"408\" x2=\"1418\" y2=\"408\" class=\"fastAfter\"/>\n  <circle cx=\"1349\" cy=\"408\" r=\"24\" fill=\"#2563eb\" class=\"node\"/><text x=\"1349\" y=\"414\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">d1</text>\n  <circle cx=\"1418\" cy=\"408\" r=\"24\" fill=\"#2563eb\" class=\"node\"/><text x=\"1418\" y=\"414\" text-anchor=\"middle\" class=\"label\" fill=\"#ffffff\">d2'</text>\n  <!-- cross matching lines -->\n  <path d=\"M 1155 408 C 1195 365 1305 365 1349 408\" class=\"fastAfter\"/>\n  <path d=\"M 1086 408 C 1170 490 1330 490 1418 408\" class=\"fastAfter\"/>\n  <text x=\"1250\" y=\"382\" text-anchor=\"middle\" class=\"small greenText\">pipeline matching chooses fast links</text>\n  <text x=\"1005\" y=\"544\" class=\"small muted\">d2 remains in C<tspan baseline-shift=\"sub\" font-size=\"10\">j</tspan>; d1 moves to C<tspan baseline-shift=\"sub\" font-size=\"10\">j'</tspan>.</text>\n  <g transform=\"translate(1005 566)\">\n    <rect width=\"495\" height=\"50\" rx=\"11\" fill=\"#edf9f3\" stroke=\"#b5dfc7\"/>\n    <text x=\"20\" y=\"31\" class=\"label greenText\">Fast internal DP edge</text>\n    <text x=\"233\" y=\"31\" class=\"body greenText\">&#8594;</text>\n    <text x=\"260\" y=\"31\" class=\"label greenText\">fast candidate PP matching edge</text>\n  </g>\n\n  <!-- gain band -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"70\" y=\"730\" width=\"1460\" height=\"104\" rx=\"18\" fill=\"#ffffff\" stroke=\"#d7dfeb\" stroke-width=\"2\"/>\n  </g>\n  <text x=\"100\" y=\"765\" class=\"step muted\">GAIN INTUITION</text>\n  <text x=\"100\" y=\"798\" class=\"body ink\">GAIN &#8776; expected pipeline cost BEFORE</text>\n  <text x=\"495\" y=\"798\" class=\"body\" fill=\"#27a267\">- fast-link pipeline cost AFTER</text>\n  <path d=\"M 405 788 H 470\" stroke=\"#27a267\" stroke-width=\"3\" marker-end=\"url(#arrow-green)\"/>\n  <rect x=\"760\" y=\"752\" width=\"732\" height=\"64\" rx=\"12\" fill=\"#f9fbff\" stroke=\"#9fb5ef\" stroke-width=\"2\"/>\n  <text x=\"782\" y=\"779\" class=\"label\" fill=\"#2f5eff\">GAIN((d,Cj) &#8596; (d',Cj'))</text>\n  <text x=\"782\" y=\"802\" class=\"small ink\">= avg cross-group weight - fast internal weight + corresponding term for d1'</text>\n\n  <!-- formula callout -->\n  <g filter=\"url(#shadow)\">\n    <rect x=\"70\" y=\"850\" width=\"1460\" height=\"43\" rx=\"10\" fill=\"#eef3ff\" stroke=\"#c7d3f5\" stroke-width=\"2\"/>\n  </g>\n  <text x=\"95\" y=\"878\" class=\"small ink\">GAIN((d,Cj) &#8596; (d',Cj')) = (1/|Cj'|) &#8721;d''&#8712;Cj' w<tspan baseline-shift=\"sub\" font-size=\"10\">d1,d''</tspan> - w<tspan baseline-shift=\"sub\" font-size=\"10\">d1,d2</tspan> + (1/|Cj|) &#8721;d''&#8712;Cj w<tspan baseline-shift=\"sub\" font-size=\"10\">d1',d''</tspan> - w<tspan baseline-shift=\"sub\" font-size=\"10\">d1',d2'</tspan></text>\n</svg>\n\r\n";
+stage.innerHTML = markup.replace("<svg ", "<svg id=\"viz\" ");
+const svg = document.getElementById("viz");
+svg.insertAdjacentHTML("beforeend", `
+  <g id="motion-11" pointer-events="none">
+    <g id="scan11" opacity="0">
+      <path d="M 181 408 H 250" fill="none" stroke="#27a267" stroke-width="11" stroke-linecap="round"/>
+      <path d="M 444 408 H 513" fill="none" stroke="#27a267" stroke-width="11" stroke-linecap="round"/>
+      <text x="216" y="356" class="motion-note" text-anchor="middle">scan w_d1,d2</text>
+      <text x="478" y="356" class="motion-note" text-anchor="middle">scan w_d1',d2'</text>
+    </g>
+    <g id="bottleneck11" opacity="0">
+      <path d="M 140 465 H 290" fill="none" stroke="#d45161" stroke-width="6" stroke-dasharray="8 6"/>
+      <path d="M 403 465 H 553" fill="none" stroke="#d45161" stroke-width="6" stroke-dasharray="8 6"/>
+      <circle cx="290" cy="465" r="11" fill="#d45161"/><circle cx="553" cy="465" r="11" fill="#d45161"/>
+      <text x="216" y="493" class="slow-note" text-anchor="middle">slowest: DP bottleneck</text>
+      <text x="478" y="493" class="slow-note" text-anchor="middle">slowest: DP bottleneck</text>
+    </g>
+    <g id="options11" opacity="0">
+      <rect x="675" y="313" width="250" height="67" rx="12" fill="none" stroke="#2f5eff" stroke-width="4"/>
+      <text x="800" y="302" class="motion-note" text-anchor="middle">four balanced candidates</text>
+    </g>
+    <g id="move11" opacity="0">
+      <path d="M 205 408 C 430 290 820 290 1369 408" fill="none" stroke="#2f5eff" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#arrow)"/>
+      <g id="move-d111" transform="translate(0 0)">
+        <circle cx="181" cy="408" r="24" fill="#7c3aed" stroke="#ffffff" stroke-width="3"/><text x="181" y="414" class="move-label" text-anchor="middle">d1</text>
+      </g>
+      <g id="move-d1p11" transform="translate(0 0)">
+        <circle cx="444" cy="408" r="24" fill="#2563eb" stroke="#ffffff" stroke-width="3"/><text x="444" y="414" class="move-label" text-anchor="middle">d1'</text>
+      </g>
+      <text x="800" y="300" class="motion-note" text-anchor="middle">d1 &#8596; d1'</text>
+    </g>
+    <g id="cross11" opacity="0">
+      <path id="cross-fast-a11" d="M 1155 408 C 1195 365 1305 365 1349 408" fill="none" stroke="#27a267" stroke-width="8" stroke-linecap="round"/>
+      <path id="cross-fast-b11" d="M 1086 408 C 1170 490 1330 490 1418 408" fill="none" stroke="#27a267" stroke-width="4" stroke-dasharray="10 7"/>
+      <text x="1250" y="322" class="motion-note" text-anchor="middle">FAST INTERNAL LINK</text>
+      <text x="1250" y="344" class="motion-note" fill="#18824f" text-anchor="middle">&#8595; FAST CROSS-PARTITION LINK</text>
+    </g>
+    <g id="matching11" opacity="0">
+      <circle id="match-dot11" cx="1155" cy="408" r="9" fill="#27a267"/>
+      <path d="M 1155 408 C 1195 365 1305 365 1349 408" fill="none" stroke="#27a267" stroke-width="4" stroke-dasharray="9 7"/>
+      <text x="1250" y="474" class="motion-note" fill="#18824f" text-anchor="middle">perfect matching chooses the fast link</text>
+    </g>
+    <g id="formula11" opacity="0">
+      <rect x="90" y="854" width="310" height="28" rx="7" fill="none" stroke="#2f5eff" stroke-width="3"/>
+      <rect x="401" y="854" width="260" height="28" rx="7" fill="none" stroke="#27a267" stroke-width="3"/>
+      <text x="245" y="845" class="motion-note" text-anchor="middle">average old cross-group cost</text>
+      <text x="531" y="845" class="motion-note" fill="#18824f" text-anchor="middle">- fast-link cost after swap</text>
+    </g>
+    <g id="compare11" opacity="0">
+      <rect x="980" y="650" width="520" height="66" rx="12" fill="#ffffff" stroke="#d7dfeb" stroke-width="2"/>
+      <text x="1000" y="677" class="compare-label">KL: generic edge partition gain</text>
+      <text x="1000" y="701" class="compare-paper">Paper: pipeline-aware heuristic</text>
+      <text x="1240" y="742" class="final-note" text-anchor="middle">Use fast links where pipeline communication can exploit them.</text>
+    </g>
+  </g>`);
+const cards = Array.from(svg.querySelectorAll('g[filter="url(#shadow)"]'));
+const scan = document.getElementById("scan11");
+const bottleneck = document.getElementById("bottleneck11");
+const options = document.getElementById("options11");
+const move = document.getElementById("move11");
+const moveD1 = document.getElementById("move-d111");
+const moveD1p = document.getElementById("move-d1p11");
+const cross = document.getElementById("cross11");
+const matching = document.getElementById("matching11");
+const matchDot = document.getElementById("match-dot11");
+const formula = document.getElementById("formula11");
+const compare = document.getElementById("compare11");
+const stepReadout = document.getElementById("step-readout");
+const playButton = document.getElementById("play");
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduced) document.documentElement.classList.add("motion-reduced");
+let step = 0;
+let playing = false;
+let timer = null;
+const maxStep = 8;
+const setOpacity = (el, value) => { if (el) el.style.opacity = value; };
+function render11(nextStep) {
+  step = Math.max(0, Math.min(maxStep, nextStep));
+  stepReadout.textContent = "Step " + (step + 1) + " / 9";
+  setOpacity(cards[0], 1);
+  setOpacity(cards[1], step >= 3 ? 1 : 0.1);
+  setOpacity(cards[2], step >= 4 ? 1 : 0.1);
+  setOpacity(cards[3], step >= 6 ? 1 : 0.1);
+  setOpacity(cards[4], step >= 7 ? 1 : 0.1);
+  setOpacity(scan, step === 1 || step === 2 ? 1 : 0);
+  setOpacity(bottleneck, step === 2 || step === 3 ? 1 : 0);
+  setOpacity(options, step === 3 ? 1 : 0);
+  setOpacity(move, step === 4 || step === 5 ? 1 : 0);
+  setOpacity(cross, step >= 5 ? 1 : 0);
+  setOpacity(matching, step >= 6 ? 1 : 0);
+  setOpacity(formula, step >= 7 ? 1 : 0);
+  setOpacity(compare, step >= 8 ? 1 : 0);
+  if (step < 4) {
+    moveD1.setAttribute("transform", "translate(0 0)");
+    moveD1p.setAttribute("transform", "translate(0 0)");
+  } else {
+    requestAnimationFrame(() => {
+      moveD1.setAttribute("transform", "translate(1188 0)");
+      moveD1p.setAttribute("transform", "translate(905 0)");
+    });
+  }
+  if (step >= 6 && !reduced) matchDot.animate([{cx:1155},{cx:1349}],{duration:1100,fill:"forwards",easing:"ease-in-out"});
+  document.querySelectorAll(".active-step").forEach(el => el.classList.remove("active-step"));
+  if (cards[Math.min(4, Math.floor((step + 1) / 2))]) cards[Math.min(4, Math.floor((step + 1) / 2))].classList.add("active-step");
+}
+function pause11(){playing=false;clearInterval(timer);timer=null;playButton.textContent="Play";playButton.setAttribute("aria-pressed","false");}
+function next11(){if(step<maxStep)render11(step+1);else pause11();}
+function previous11(){pause11();render11(step-1);}
+function play11(){if(playing){pause11();return;}if(step===maxStep)render11(0);playing=true;playButton.textContent="Pause";playButton.setAttribute("aria-pressed","true");timer=setInterval(()=>{if(step<maxStep)next11();else pause11();},reduced?300:3000);}
+document.getElementById("previous").addEventListener("click",previous11);
+document.getElementById("next").addEventListener("click",next11);
+document.getElementById("play").addEventListener("click",play11);
+document.getElementById("reset").addEventListener("click",()=>{pause11();render11(0);});
+document.getElementById("complete").addEventListener("click",()=>{pause11();render11(maxStep);});
+document.addEventListener("keydown",event=>{if(event.target.matches("input, textarea, select"))return;if(event.key==="ArrowRight"){event.preventDefault();next11();}if(event.key==="ArrowLeft"){event.preventDefault();previous11();}if(event.key===" "){event.preventDefault();play11();}if(event.key.toLowerCase()==="r"){event.preventDefault();pause11();render11(0);}});
+render11(0);
+</script>
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  if (!doc.documentElement || doc.documentElement.dataset.masterBridge === "1") return;
+  doc.documentElement.dataset.masterBridge = "1";
+  var style = doc.createElement("style");
+  style.textContent = "[role=\"toolbar\"], .toolbar, .controls, .controlbar { display:none !important; } html,body { overflow:hidden !important; } body { margin:0 !important; padding:0 !important; }";
+  (doc.head || doc.documentElement).appendChild(style);
+  function progress() {
+    var text = doc.body ? doc.body.textContent : "";
+    var match = text.match(/\bStep\s+(\d+)\s*\/\s*(\d+)\b/i);
+    return match ? { current: Number(match[1]), max: Number(match[2]) } : { current: 1, max: 1 };
+  }
+  function findButton(direction) {
+    var wanted = direction > 0 ? /^next$/i : /^(previous|prev)$/i;
+    return Array.from(doc.querySelectorAll("button")).find(function (button) { return wanted.test(button.textContent.trim()); });
+  }
+  var lastReveal = 0;
+  doc.addEventListener("pointermove", function () {
+    var now = Date.now();
+    if (now - lastReveal > 250) {
+      lastReveal = now;
+      window.parent.postMessage({ source: "master-presentation", type: "reveal" }, "*");
+    }
+  }, { passive: true });
+  doc.addEventListener("keydown", function (event) {
+    if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+    var key = event.key;
+    if (key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "overview" }, "*");
+      return;
+    }
+    if (key.toLowerCase() === "f") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "fullscreen" }, "*");
+      return;
+    }
+    var direction = key === "ArrowRight" || key === "PageDown" ? 1 : key === "ArrowLeft" || key === "PageUp" ? -1 : 0;
+    if (!direction) return;
+    var state = progress();
+    var boundary = direction > 0 ? state.current >= state.max : state.current <= 1;
+    if (event.shiftKey || boundary) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "move", direction: direction, force: event.shiftKey }, "*");
+    } else if (key === "PageDown" || key === "PageUp") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var button = findButton(direction);
+      if (button) button.click();
+    }
+  }, true);
+})();
+</script>
+</body>
+</html>

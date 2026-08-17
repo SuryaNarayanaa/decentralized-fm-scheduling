@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Heterogeneous GPU Network to an Optimized Pipeline - Animated Visual 08</title>
+  <style>
+    :root { color-scheme: light; --ink:#14283d; --muted:#5a6c80; }
+    * { box-sizing:border-box; }
+    html, body { margin:0; min-height:100%; background:#eef3f6; color:var(--ink); font-family:Arial, Helvetica, sans-serif; }
+    body { display:flex; justify-content:center; padding:18px; }
+    .presenter { width:min(1600px,100%); }
+    .toolbar { display:flex; align-items:center; gap:8px; min-height:42px; margin:0 auto 10px; flex-wrap:wrap; }
+    .toolbar button { appearance:none; border:1px solid #b9c8d4; border-radius:8px; background:#fff; color:#14283d; font:500 14px Arial, Helvetica, sans-serif; padding:8px 12px; cursor:pointer; transition:background 180ms ease, border-color 180ms ease, transform 120ms ease; }
+    .toolbar button:hover { background:#f7fafc; border-color:#7f96aa; }
+    .toolbar button:active { transform:translateY(1px); }
+    .toolbar button:focus-visible { outline:3px solid #a8dcd3; outline-offset:2px; }
+    .toolbar button[disabled] { opacity:.45; cursor:not-allowed; }
+    .toolbar .primary { background:#14283d; border-color:#14283d; color:#fff; }
+    .toolbar .primary:hover { background:#1c3a55; }
+    .step-status { margin-left:auto; min-width:94px; text-align:right; font:500 14px Arial, Helvetica, sans-serif; color:#5a6c80; }
+    .frame { width:100%; aspect-ratio:16/9; background:#fff; box-shadow:0 8px 24px rgba(20,40,61,.12); overflow:hidden; }
+    svg { display:block; width:100%; height:100%; }
+    .motion-mask { fill:#fff; opacity:0; transition:opacity 360ms cubic-bezier(.16,1,.3,1); }
+    .motion-path { fill:none; stroke-linecap:round; stroke-linejoin:round; opacity:0; }
+    .route-1 { stroke:#d49b16; stroke-width:6; stroke-dasharray:520 520; stroke-dashoffset:520; }
+    .route-2 { stroke:#6f4ca4; stroke-width:6; stroke-dasharray:520 520; stroke-dashoffset:520; }
+    .edge-collapse { stroke:#177f74; stroke-width:7; stroke-dasharray:180 180; stroke-dashoffset:180; }
+    .return-edge { stroke:#bf4b43; stroke-width:5; stroke-dasharray:10 8; }
+    .cross-out { stroke:#bf4b43; stroke-width:5; opacity:0; }
+    .motion-label { font:600 18px Arial, Helvetica, sans-serif; fill:#14283d; opacity:0; }
+    .focus-ring { fill:none; stroke:#177f74; stroke-width:4; opacity:0; }
+    .focus-ring.gold { stroke:#d49b16; }
+    .focus-ring.purple { stroke:#6f4ca4; }
+    .collapse-node { opacity:0; stroke:#fff; stroke-width:2; }
+    [data-step="1"] .mask-future234 { opacity:.985; }
+    [data-step="1"] .mask-bottom,
+    [data-step="2"] .mask-bottom,
+    [data-step="3"] .mask-bottom,
+    [data-step="4"] .mask-bottom,
+    [data-step="5"] .mask-bottom,
+    [data-step="6"] .mask-bottom,
+    [data-step="7"] .mask-bottom,
+    [data-step="8"] .mask-bottom,
+    [data-step="9"] .mask-bottom { opacity:.985; }
+    [data-step="1"] .mask-future34,
+    [data-step="2"] .mask-future34 { opacity:.985; }
+    [data-step="1"] .mask-panel4,
+    [data-step="2"] .mask-panel4,
+    [data-step="3"] .mask-panel4 { opacity:.985; }
+    [data-step="3"] .mask-coarsened,
+    [data-step="4"] .mask-coarsened { opacity:.985; }
+    [data-step="2"] .focus-partition,
+    [data-step="3"] .focus-matching,
+    [data-step="4"] .edge-collapse,
+    [data-step="4"] .edge-label,
+    [data-step="5"] .collapse-node,
+    [data-step="6"] .focus-coarsened,
+    [data-step="7"] .route-1,
+    [data-step="8"] .route-2,
+    [data-step="9"] .return-edge,
+    [data-step="9"] .cross-out,
+    [data-step="9"] .no-return { opacity:1; }
+    [data-step="4"] .edge-collapse { animation:draw-edge 1.2s cubic-bezier(.16,1,.3,1) forwards; }
+    [data-step="7"] .route-1, [data-step="8"] .route-2 { animation:draw-route 2s cubic-bezier(.16,1,.3,1) forwards; }
+    [data-step="3"] .focus-matching, [data-step="6"] .focus-coarsened { animation:gentle-pulse 1.5s ease-in-out infinite; }
+    [data-step="9"] .cross-out { animation:cross-in 500ms cubic-bezier(.16,1,.3,1) forwards; }
+    @keyframes draw-edge { to { stroke-dashoffset:0; } }
+    @keyframes draw-route { to { stroke-dashoffset:0; } }
+    @keyframes cross-in { from { opacity:0; } to { opacity:1; } }
+    @keyframes gentle-pulse { 0%,100% { opacity:.45; } 50% { opacity:1; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+      .motion-mask { transition:none; }
+    }
+    @media (max-width:640px) { body { padding:8px; } .toolbar { gap:5px; } .toolbar button { padding:7px 9px; font-size:12px; } .step-status { margin-left:0; width:100%; text-align:left; order:5; } }
+  </style>
+</head>
+<body>
+  <main class="presenter" aria-labelledby="page-title">
+    <h1 id="page-title" hidden>From Heterogeneous GPU Network to an Optimized Pipeline</h1>
+    <div class="toolbar" role="toolbar" aria-label="Animation controls">
+      <button type="button" id="previous">Previous</button>
+      <button type="button" id="next">Next</button>
+      <button type="button" id="play" class="primary" aria-pressed="false">Play</button>
+      <button type="button" id="reset">Reset</button>
+      <button type="button" id="complete">Show Complete View</button>
+      <span id="step-status" class="step-status" aria-live="polite">Step 1 / 10</span>
+    </div>
+    <div class="frame">
+      <svg id="scene08" data-step="1" xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title08 desc08">
+        <title id="title08">From Heterogeneous GPU Network to an Optimized Pipeline</title>
+        <desc id="desc08">An animated transformation from communication graph G to balanced partitions, matching, coarsened graph, and open-loop TSP pipeline order.</desc>
+        <defs>
+          <marker id="arrow-forward-08" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#24364b"/></marker>
+          <marker id="arrow-green-08" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#177f74"/></marker>
+          <marker id="arrow-back-08" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#bf4b43"/></marker>
+          <style>
+            .ink { fill: #14283d; }
+            .muted { fill: #5a6c80; }
+            .small { font: 500 16px Arial, Helvetica, sans-serif; letter-spacing: .1px; }
+            .body { font: 400 18px Arial, Helvetica, sans-serif; }
+            .label { font: 700 19px Arial, Helvetica, sans-serif; }
+            .panelhead { font: 700 21px Arial, Helvetica, sans-serif; letter-spacing: .4px; }
+            .title { font: 700 38px Arial, Helvetica, sans-serif; letter-spacing: -.6px; }
+            .subtitle { font: 400 22px Arial, Helvetica, sans-serif; }
+            .node { font: 700 15px Arial, Helvetica, sans-serif; }
+            .formula { font: 400 22px Georgia, 'Times New Roman', serif; }
+            .mono { font: 700 18px 'Courier New', monospace; }
+          </style>
+        </defs>
+        <rect width="1600" height="900" fill="#ffffff"/>
+        <rect x="48" y="38" width="10" height="96" rx="5" fill="#377eb8"/>
+        <text x="82" y="76" class="title ink">From Heterogeneous GPU Network to an Optimized Pipeline</text>
+        <text x="82" y="113" class="subtitle muted">The scheduler partitions devices, computes stage-to-stage costs, then finds the best pipeline ordering.</text>
+        <text x="1518" y="76" text-anchor="end" class="mono muted">VISUAL 08</text>
+        <text x="1518" y="108" text-anchor="end" class="small muted">D_DP = 3  ·  D_PP = 4  ·  N = 12</text>
+        <rect x="48" y="166" width="350" height="540" rx="18" fill="#ffffff" stroke="#d5e0e9" stroke-width="2"/><rect x="418" y="166" width="350" height="540" rx="18" fill="#ffffff" stroke="#d5e0e9" stroke-width="2"/><rect x="788" y="166" width="350" height="540" rx="18" fill="#ffffff" stroke="#d5e0e9" stroke-width="2"/><rect x="1158" y="166" width="394" height="540" rx="18" fill="#ffffff" stroke="#d5e0e9" stroke-width="2"/>
+        <path d="M 401 426 L 413 426" stroke="#24364b" stroke-width="3" marker-end="url(#arrow-forward-08)"/><path d="M 771 426 L 783 426" stroke="#24364b" stroke-width="3" marker-end="url(#arrow-forward-08)"/><path d="M 1141 426 L 1153 426" stroke="#24364b" stroke-width="3" marker-end="url(#arrow-forward-08)"/>
+        <text x="76" y="207" class="panelhead ink">1  COMMUNICATION GRAPH G</text><text x="76" y="238" class="body muted">12 devices, unequal links</text><text x="76" y="266" class="small ink">α<tspan baseline-shift="sub" font-size="12">d,d'</tspan> = latency</text><text x="224" y="266" class="small ink">β<tspan baseline-shift="sub" font-size="12">d,d'</tspan> = bandwidth</text>
+        <g fill="none" stroke-linecap="round"><path d="M 108 334 L 176 304 L 246 332 L 316 303" stroke="#177f74" stroke-width="5"/><path d="M 108 334 L 176 382 L 246 332 L 316 382" stroke="#d49b16" stroke-width="3"/><path d="M 108 334 L 108 440 L 176 382 L 176 490" stroke="#bf4b43" stroke-width="2"/><path d="M 176 304 L 176 382 L 246 438 L 316 382" stroke="#377eb8" stroke-width="4"/><path d="M 246 332 L 246 438 L 316 382" stroke="#bf4b43" stroke-width="2"/><path d="M 108 440 L 176 490 L 246 438 L 316 490" stroke="#377eb8" stroke-width="4"/><path d="M 108 334 L 246 438" stroke="#d49b16" stroke-width="3"/><path d="M 176 304 L 316 382" stroke="#bf4b43" stroke-width="2"/><path d="M 108 440 L 108 548" stroke="#bf4b43" stroke-width="2"/><path d="M 176 490 L 246 548" stroke="#377eb8" stroke-width="4"/><path d="M 316 382 L 316 548" stroke="#377eb8" stroke-width="4"/></g>
+        <g fill="#ffffff" stroke="#24364b" stroke-width="2"><circle cx="108" cy="334" r="23"/><circle cx="176" cy="304" r="23"/><circle cx="246" cy="332" r="23"/><circle cx="316" cy="303" r="23"/><circle cx="108" cy="440" r="23"/><circle cx="176" cy="382" r="23"/><circle cx="246" cy="438" r="23"/><circle cx="316" cy="382" r="23"/><circle cx="176" cy="490" r="23"/><circle cx="108" cy="548" r="23"/><circle cx="246" cy="548" r="23"/><circle cx="316" cy="548" r="23"/></g>
+        <g class="node ink" text-anchor="middle"><text x="108" y="340">d1</text><text x="176" y="310">d2</text><text x="246" y="338">d3</text><text x="316" y="309">d4</text><text x="108" y="446">d5</text><text x="176" y="388">d6</text><text x="246" y="444">d7</text><text x="316" y="388">d8</text><text x="176" y="496">d9</text><text x="108" y="554">d10</text><text x="246" y="554">d11</text><text x="316" y="554">d12</text></g>
+        <rect x="76" y="608" width="294" height="62" rx="12" fill="#f7fafc"/><text x="94" y="634" class="small ink">G = heterogeneous communication topology</text><text x="94" y="657" class="small muted">fast links are favorable; thin red links are costly</text>
+        <text x="446" y="207" class="panelhead ink">2  BALANCED GRAPH PARTITION</text><text x="446" y="238" class="body muted">Each color becomes one pipeline stage</text>
+        <g stroke-width="2"><rect x="446" y="274" width="136" height="126" rx="14" fill="#e7f4f1" stroke="#1b9e77"/><rect x="604" y="274" width="136" height="126" rx="14" fill="#eaf0fb" stroke="#377eb8"/><rect x="446" y="434" width="136" height="126" rx="14" fill="#fff7df" stroke="#d49b16"/><rect x="604" y="434" width="136" height="126" rx="14" fill="#fff0ed" stroke="#bf4b43"/></g>
+        <g class="label" text-anchor="middle"><text x="514" y="303" fill="#176f61">C1</text><text x="672" y="303" fill="#2c6291">C2</text><text x="514" y="463" fill="#8c6508">C3</text><text x="672" y="463" fill="#a8413b">C4</text></g>
+        <g class="node ink" text-anchor="middle"><text x="480" y="345">d1</text><text x="514" y="345">d2</text><text x="548" y="345">d3</text><text x="638" y="345">d4</text><text x="672" y="345">d5</text><text x="706" y="345">d6</text><text x="480" y="505">d7</text><text x="514" y="505">d8</text><text x="548" y="505">d9</text><text x="638" y="505">d10</text><text x="672" y="505">d11</text><text x="706" y="505">d12</text></g>
+        <g fill="none" stroke="#ffffff" stroke-width="2"><circle cx="480" cy="365" r="11"/><circle cx="514" cy="365" r="11"/><circle cx="548" cy="365" r="11"/><circle cx="638" cy="365" r="11"/><circle cx="672" cy="365" r="11"/><circle cx="706" cy="365" r="11"/><circle cx="480" cy="525" r="11"/><circle cx="514" cy="525" r="11"/><circle cx="548" cy="525" r="11"/><circle cx="638" cy="525" r="11"/><circle cx="672" cy="525" r="11"/><circle cx="706" cy="525" r="11"/></g>
+        <text x="514" y="385" text-anchor="middle" class="small" fill="#176f61">data parallel</text><text x="672" y="385" text-anchor="middle" class="small" fill="#2c6291">data parallel</text><text x="514" y="545" text-anchor="middle" class="small" fill="#8c6508">data parallel</text><text x="672" y="545" text-anchor="middle" class="small" fill="#a8413b">data parallel</text>
+        <text x="446" y="605" class="formula ink">|C1| = |C2| = |C3| = |C4| = D_DP = 3</text><text x="446" y="640" class="small muted">One partition = devices assigned to one stage.</text><text x="446" y="665" class="small muted">Between partitions: potential pipeline communication.</text>
+        <text x="816" y="207" class="panelhead ink">3  MATCH AND COARSEN</text><text x="816" y="238" class="body muted">First optimize a neighbor connection</text><text x="816" y="269" class="small ink">Selected pair: C1 ↔ C3</text>
+        <rect x="816" y="284" width="294" height="142" rx="14" fill="#f7fafc" stroke="#d5e0e9"/><text x="854" y="314" class="small" fill="#176f61">C1</text><text x="1066" y="314" class="small" fill="#8c6508">C3</text>
+        <circle cx="858" cy="345" r="17" fill="#e7f4f1" stroke="#1b9e77" stroke-width="2"/><circle cx="858" cy="383" r="17" fill="#e7f4f1" stroke="#1b9e77" stroke-width="2"/><circle cx="858" cy="421" r="17" fill="#e7f4f1" stroke="#1b9e77" stroke-width="2"/><circle cx="1068" cy="345" r="17" fill="#fff7df" stroke="#d49b16" stroke-width="2"/><circle cx="1068" cy="383" r="17" fill="#fff7df" stroke="#d49b16" stroke-width="2"/><circle cx="1068" cy="421" r="17" fill="#fff7df" stroke="#d49b16" stroke-width="2"/>
+        <g class="node" text-anchor="middle"><text x="858" y="350" fill="#176f61">d1</text><text x="858" y="388" fill="#176f61">d2</text><text x="858" y="426" fill="#176f61">d3</text><text x="1068" y="350" fill="#8c6508">d7</text><text x="1068" y="388" fill="#8c6508">d8</text><text x="1068" y="426" fill="#8c6508">d9</text></g>
+        <path d="M 876 345 C 930 333, 991 333, 1050 383" stroke="#177f74" stroke-width="4" fill="none"/><path d="M 876 383 C 930 395, 991 395, 1050 421" stroke="#d49b16" stroke-width="3" fill="none"/><path d="M 876 421 C 930 409, 991 409, 1050 345" stroke="#d49b16" stroke-width="3" fill="none"/><text x="816" y="457" class="small muted">M = perfect matching; edge weight = max pair cost</text><path d="M 963 476 L 963 505" stroke="#24364b" stroke-width="3" marker-end="url(#arrow-forward-08)"/>
+        <text x="816" y="538" class="small ink">Coarsened graph G-hat{C1,...,C4}</text>
+        <g fill="none" stroke="#b9c8d4" stroke-width="2"><path d="M 858 590 L 936 570 L 1030 590 L 1080 646 L 936 670 Z"/><path d="M 858 590 L 1030 590"/><path d="M 858 590 L 1080 646"/><path d="M 936 570 L 1080 646"/><path d="M 1030 590 L 936 670"/></g>
+        <g class="label" text-anchor="middle"><circle cx="858" cy="590" r="25" fill="#e7f4f1" stroke="#1b9e77" stroke-width="3"/><text x="858" y="597" fill="#176f61">C1</text><circle cx="936" cy="570" r="25" fill="#eaf0fb" stroke="#377eb8" stroke-width="3"/><text x="936" y="577" fill="#2c6291">C2</text><circle cx="1030" cy="590" r="25" fill="#fff7df" stroke="#d49b16" stroke-width="3"/><text x="1030" y="597" fill="#8c6508">C3</text><circle cx="1080" cy="646" r="25" fill="#fff0ed" stroke="#bf4b43" stroke-width="3"/><text x="1080" y="653" fill="#a8413b">C4</text></g>
+        <g class="small muted" text-anchor="middle"><text x="897" y="575">w12</text><text x="944" y="599">w13</text><text x="1050" y="626">w34</text><text x="995" y="650">w24</text></g><text x="816" y="674" class="small muted">edge weights: w(C1,C2), w(C1,C3), ...</text><text x="816" y="696" class="small muted">each weight = optimal matching cost</text>
+        <text x="1186" y="207" class="panelhead ink">4  OPEN-LOOP TSP</text><text x="1186" y="238" class="body muted">Then choose the cheapest stage order</text><text x="1186" y="269" class="small ink">Possible paths through all groups:</text><text x="1186" y="295" class="small muted">C1 → C3 → C2 → C4</text><text x="1186" y="319" class="small muted">C2 → C1 → C4 → C3</text>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M 1235 430 L 1314 365 L 1432 430 L 1361 537" stroke="#c3ced8" stroke-width="3"/><path d="M 1235 430 L 1361 537 L 1432 430 L 1314 365" stroke="#c3ced8" stroke-width="3" stroke-dasharray="7 7"/><path d="M 1235 430 L 1314 365 L 1432 430 L 1361 537" stroke="#177f74" stroke-width="6"/><path d="M 1361 537 L 1235 430" stroke="#bf4b43" stroke-width="4" stroke-dasharray="10 8" marker-end="url(#arrow-back-08)"/></g>
+        <g class="label" text-anchor="middle"><circle cx="1235" cy="430" r="32" fill="#e7f4f1" stroke="#1b9e77" stroke-width="3"/><text x="1235" y="437" fill="#176f61">C1</text><circle cx="1314" cy="365" r="32" fill="#fff7df" stroke="#d49b16" stroke-width="3"/><text x="1314" y="372" fill="#8c6508">C3</text><circle cx="1432" cy="430" r="32" fill="#eaf0fb" stroke="#377eb8" stroke-width="3"/><text x="1432" y="437" fill="#2c6291">C2</text><circle cx="1361" cy="537" r="32" fill="#fff0ed" stroke="#bf4b43" stroke-width="3"/><text x="1361" y="544" fill="#a8413b">C4</text></g>
+        <rect x="1190" y="579" width="318" height="48" rx="12" fill="#e7f4f1" stroke="#9dd5c9"/><text x="1349" y="610" text-anchor="middle" class="label" fill="#177f74">minimum-cost pipeline order</text><text x="1190" y="650" class="small ink">PIPELINEP-COST(C1,...,C4) = OPEN-LOOP TSP(G-hat)</text><text x="1190" y="674" class="small ink">Normal TSP: returns to first node</text><text x="1190" y="698" class="small" fill="#bf4b43">Pipeline: no return edge to beginning</text>
+        <rect x="48" y="756" width="1504" height="104" rx="18" fill="#14283d"/><text x="78" y="788" class="small" fill="#a8dcd3">COMPLETE TRANSFORMATION</text><g class="label" text-anchor="middle" fill="#ffffff"><text x="190" y="833">G</text><text x="482" y="833">Balanced partitions Cj</text><text x="780" y="833">Optimal matching</text><text x="1068" y="833">Coarsened graph G-hat</text><text x="1384" y="833">Open-loop TSP → pipeline</text></g><g stroke="#a8dcd3" stroke-width="2" marker-end="url(#arrow-green-08)"><path d="M 230 826 L 350 826"/><path d="M 570 826 L 665 826"/><path d="M 850 826 L 935 826"/><path d="M 1195 826 L 1270 826"/></g>
+
+        <!-- Motion overlays: the static diagram above stays unchanged beneath them. -->
+        <g id="motion08" pointer-events="none">
+          <rect class="motion-mask mask-future234" x="400" y="150" width="1160" height="565"/>
+          <rect class="motion-mask mask-future34" x="778" y="150" width="782" height="565"/>
+          <rect class="motion-mask mask-panel4" x="1148" y="150" width="412" height="565"/>
+          <rect class="motion-mask mask-coarsened" x="800" y="515" width="320" height="190"/>
+          <rect class="motion-mask mask-bottom" x="40" y="748" width="1520" height="120"/>
+          <rect class="focus-ring focus-partition" x="438" y="266" width="312" height="304" rx="18"/>
+          <rect class="focus-ring gold focus-matching" x="806" y="275" width="314" height="162" rx="16"/>
+          <rect class="focus-ring purple focus-coarsened" x="824" y="548" width="284" height="132" rx="16"/>
+          <path class="motion-path edge-collapse" d="M 858 590 L 1030 590"/>
+          <text class="motion-label edge-label" x="944" y="552" text-anchor="middle">w(C1,C3)</text>
+          <path class="motion-path route-1" d="M 1235 430 L 1314 365 L 1432 430 L 1361 537"/>
+          <path class="motion-path route-2" d="M 1235 430 L 1361 537 L 1432 430 L 1314 365"/>
+          <path class="motion-path return-edge" d="M 1361 537 L 1235 430"/>
+          <path class="cross-out" d="M 1284 456 L 1352 522"/><path class="cross-out" d="M 1352 456 L 1284 522"/>
+          <text class="motion-label no-return" x="1288" y="566">No return edge</text>
+          <g class="collapse-node" fill="#1b9e77"><circle cx="480" cy="365" r="10"><animate attributeName="cx" from="480" to="858" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="365" to="590" dur="1.6s" begin="indefinite" fill="freeze"/></circle><circle cx="514" cy="365" r="10"><animate attributeName="cx" from="514" to="858" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="365" to="590" dur="1.6s" begin="indefinite" fill="freeze"/></circle><circle cx="548" cy="365" r="10"><animate attributeName="cx" from="548" to="858" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="365" to="590" dur="1.6s" begin="indefinite" fill="freeze"/></circle></g>
+          <g class="collapse-node" fill="#377eb8"><circle cx="638" cy="365" r="10"><animate attributeName="cx" from="638" to="936" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="365" to="570" dur="1.6s" begin="indefinite" fill="freeze"/></circle><circle cx="672" cy="365" r="10"><animate attributeName="cx" from="672" to="936" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="365" to="570" dur="1.6s" begin="indefinite" fill="freeze"/></circle><circle cx="706" cy="365" r="10"><animate attributeName="cx" from="706" to="936" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="365" to="570" dur="1.6s" begin="indefinite" fill="freeze"/></circle></g>
+          <g class="collapse-node" fill="#d49b16"><circle cx="480" cy="525" r="10"><animate attributeName="cx" from="480" to="1030" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="525" to="590" dur="1.6s" begin="indefinite" fill="freeze"/></circle><circle cx="514" cy="525" r="10"><animate attributeName="cx" from="514" to="1030" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="525" to="590" dur="1.6s" begin="indefinite" fill="freeze"/></circle><circle cx="548" cy="525" r="10"><animate attributeName="cx" from="548" to="1030" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="548" to="590" dur="1.6s" begin="indefinite" fill="freeze"/></circle></g>
+          <g class="collapse-node" fill="#bf4b43"><circle cx="638" cy="525" r="10"><animate attributeName="cx" from="638" to="1080" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="525" to="646" dur="1.6s" begin="indefinite" fill="freeze"/></circle><circle cx="672" cy="525" r="10"><animate attributeName="cx" from="672" to="1080" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="525" to="646" dur="1.6s" begin="indefinite" fill="freeze"/></circle><circle cx="706" cy="525" r="10"><animate attributeName="cx" from="706" to="1080" dur="1.6s" begin="indefinite" fill="freeze"/><animate attributeName="cy" from="525" to="646" dur="1.6s" begin="indefinite" fill="freeze"/></circle></g>
+        </g>
+      </svg>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const scene = document.getElementById('scene08');
+      const previous = document.getElementById('previous');
+      const next = document.getElementById('next');
+      const play = document.getElementById('play');
+      const reset = document.getElementById('reset');
+      const complete = document.getElementById('complete');
+      const status = document.getElementById('step-status');
+      const total = 10;
+      const intervalMs = 2600;
+      let step = 1;
+      let timer = null;
+      let playing = false;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const collapseStarts = [[480,365],[514,365],[548,365],[638,365],[672,365],[706,365],[480,525],[514,525],[548,525],[638,525],[672,525],[706,525]];
+      const collapseTargets = [[858,590],[858,590],[858,590],[936,570],[936,570],[936,570],[1030,590],[1030,590],[1030,590],[1080,646],[1080,646],[1080,646]];
+      function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+      function resetCollapseNodes() { scene.querySelectorAll('.collapse-node circle').forEach((node, index) => { const p = collapseStarts[index]; node.setAttribute('cx', p[0]); node.setAttribute('cy', p[1]); }); }
+      function beginCollapse() {
+        if (reduced) { resetCollapseNodes(); return; }
+        const nodes = [...scene.querySelectorAll('.collapse-node circle')];
+        resetCollapseNodes();
+        const started = performance.now();
+        function frame(now) {
+          const progress = Math.min(1, (now - started) / 1600);
+          const eased = easeOut(progress);
+          nodes.forEach((node, index) => {
+            const from = collapseStarts[index];
+            const to = collapseTargets[index];
+            node.setAttribute('cx', String(from[0] + (to[0] - from[0]) * eased));
+            node.setAttribute('cy', String(from[1] + (to[1] - from[1]) * eased));
+          });
+          if (progress < 1) window.requestAnimationFrame(frame);
+        }
+        window.requestAnimationFrame(frame);
+      }
+      function render(nextStep) {
+        step = Math.max(1, Math.min(total, nextStep));
+        scene.dataset.step = String(step);
+        status.textContent = `Step ${step} / ${total}`;
+        previous.disabled = step === 1;
+        next.disabled = step === total;
+        play.textContent = playing ? 'Pause' : 'Play';
+        play.setAttribute('aria-pressed', String(playing));
+        if (step === 1) resetCollapseNodes();
+        if (step === 5) beginCollapse();
+        if (step === total && playing) stop();
+      }
+      function go(delta) { stop(); render(step + delta); }
+      function start() { if (step === total) render(1); playing = true; play.textContent='Pause'; play.setAttribute('aria-pressed','true'); timer=window.setInterval(() => { if (step >= total) return stop(); render(step+1); }, intervalMs); }
+      function stop() { playing=false; if (timer) window.clearInterval(timer); timer=null; play.textContent='Play'; play.setAttribute('aria-pressed','false'); }
+      previous.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1)); reset.addEventListener('click', () => { stop(); render(1); }); complete.addEventListener('click', () => { stop(); render(total); }); play.addEventListener('click', () => playing ? stop() : start());
+      document.addEventListener('keydown', (event) => { if (event.target && ['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)) return; if (event.key==='ArrowRight') { event.preventDefault(); go(1); } else if (event.key==='ArrowLeft') { event.preventDefault(); go(-1); } else if (event.key===' ') { event.preventDefault(); playing ? stop() : start(); } else if (event.key.toLowerCase()==='r') { event.preventDefault(); stop(); render(1); } });
+      render(1);
+    })();
+  </script>
+<script>
+(function () {
+  "use strict";
+  var doc = document;
+  if (!doc.documentElement || doc.documentElement.dataset.masterBridge === "1") return;
+  doc.documentElement.dataset.masterBridge = "1";
+  var style = doc.createElement("style");
+  style.textContent = "[role=\"toolbar\"], .toolbar, .controls, .controlbar { display:none !important; } html,body { overflow:hidden !important; } body { margin:0 !important; padding:0 !important; }";
+  (doc.head || doc.documentElement).appendChild(style);
+  function progress() {
+    var text = doc.body ? doc.body.textContent : "";
+    var match = text.match(/\bStep\s+(\d+)\s*\/\s*(\d+)\b/i);
+    return match ? { current: Number(match[1]), max: Number(match[2]) } : { current: 1, max: 1 };
+  }
+  function findButton(direction) {
+    var wanted = direction > 0 ? /^next$/i : /^(previous|prev)$/i;
+    return Array.from(doc.querySelectorAll("button")).find(function (button) { return wanted.test(button.textContent.trim()); });
+  }
+  var lastReveal = 0;
+  doc.addEventListener("pointermove", function () {
+    var now = Date.now();
+    if (now - lastReveal > 250) {
+      lastReveal = now;
+      window.parent.postMessage({ source: "master-presentation", type: "reveal" }, "*");
+    }
+  }, { passive: true });
+  doc.addEventListener("keydown", function (event) {
+    if (event.target && /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+    var key = event.key;
+    if (key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "overview" }, "*");
+      return;
+    }
+    if (key.toLowerCase() === "f") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "fullscreen" }, "*");
+      return;
+    }
+    var direction = key === "ArrowRight" || key === "PageDown" ? 1 : key === "ArrowLeft" || key === "PageUp" ? -1 : 0;
+    if (!direction) return;
+    var state = progress();
+    var boundary = direction > 0 ? state.current >= state.max : state.current <= 1;
+    if (event.shiftKey || boundary) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.parent.postMessage({ source: "master-presentation", type: "move", direction: direction, force: event.shiftKey }, "*");
+    } else if (key === "PageDown" || key === "PageUp") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var button = findButton(direction);
+      if (button) button.click();
+    }
+  }, true);
+})();
+</script>
+</body>
+</html>

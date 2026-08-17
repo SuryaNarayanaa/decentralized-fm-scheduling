@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Existing Local Search: Kernighan-Lin (KL)</title>
+  <desc id="desc">Two graph partitions show a candidate node swap. The KL gain uses internal and external edge weights, followed by a warning that the paper optimizes a richer communication objective.</desc>
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#18243f" flood-opacity="0.12"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64718a"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#d45161"/></marker>
+    <style>
+      .bg { fill:#f7f9fc; }
+      .ink { fill:#172033; }
+      .muted { fill:#5e6b85; }
+      .soft { fill:#ffffff; stroke:#d7dfeb; stroke-width:2; }
+      .title { font:500 32px Arial, Helvetica, sans-serif; }
+      .subtitle { font:400 18px Arial, Helvetica, sans-serif; }
+      .label { font:500 15px Arial, Helvetica, sans-serif; letter-spacing:.35px; }
+      .body { font:400 17px Arial, Helvetica, sans-serif; }
+      .small { font:400 14px Arial, Helvetica, sans-serif; }
+      .tiny { font:500 12px Arial, Helvetica, sans-serif; letter-spacing:.5px; }
+      .step { font:500 13px Arial, Helvetica, sans-serif; letter-spacing:1.2px; }
+      .node { stroke:#ffffff; stroke-width:3; }
+      .internal { fill:none; stroke:#66728a; stroke-width:3; }
+      .external { fill:none; stroke:#9aa6b8; stroke-width:2.5; stroke-dasharray:7 6; }
+      .groupA { fill:#7c3aed; }
+      .groupB { fill:#2563eb; }
+      .highlight { fill:#edf9f3; stroke:#27a267; stroke-width:3; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1600" height="900"/>
+  <text x="70" y="68" class="title ink">Existing Local Search: Kernighan-Lin (KL)</text>
+  <text x="70" y="101" class="subtitle muted">KL chooses node swaps using internal and external graph-edge weights.</text>
+  <text x="1530" y="68" text-anchor="end" class="tiny muted">VISUAL 10</text>
+  <g transform="translate(70 128)">
+    <rect width="1460" height="48" rx="12" fill="#eef3ff" stroke="#c7d3f5" stroke-width="2"/>
+    <text x="24" y="31" class="label" fill="#2f5eff">STANDARD PARTITIONING HEURISTIC</text>
+    <text x="1380" y="31" text-anchor="end" class="small muted">candidate improvement, not a guarantee of global optimality</text>
+  </g>
+
+  <!-- left: partition cards -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="210" width="450" height="420" rx="20" class="soft"/>
+  </g>
+  <text x="98" y="245" class="step muted">CANDIDATE SWAP</text>
+  <text x="98" y="275" class="label ink">Two balanced partitions</text>
+  <g>
+    <rect x="98" y="304" width="175" height="242" rx="15" fill="#faf8ff" stroke="#cdbcf6" stroke-width="2"/>
+    <rect x="317" y="304" width="175" height="242" rx="15" fill="#f5f8ff" stroke="#b9cbfb" stroke-width="2"/>
+    <text x="120" y="337" class="label" fill="#7c3aed">C<tspan baseline-shift="sub" font-size="11">j</tspan></text>
+    <text x="339" y="337" class="label" fill="#2563eb">C<tspan baseline-shift="sub" font-size="11">j'</tspan></text>
+
+    <!-- internal edges -->
+    <path d="M 156 392 L 156 472 M 156 392 L 212 472 M 156 472 L 212 472" class="internal"/>
+    <path d="M 375 392 L 375 472 M 375 392 L 431 472 M 375 472 L 431 472" class="internal"/>
+    <!-- cross edges -->
+    <path d="M 188 392 C 235 358 322 358 375 392" class="external"/>
+    <path d="M 212 472 C 250 515 330 515 407 472" class="external"/>
+
+    <circle cx="156" cy="392" r="22" class="highlight"/><text x="156" y="398" text-anchor="middle" class="label ink">d</text>
+    <circle cx="156" cy="472" r="22" fill="#7c3aed" class="node"/><text x="156" y="478" text-anchor="middle" class="label" fill="#ffffff">a</text>
+    <circle cx="212" cy="472" r="22" fill="#7c3aed" class="node"/><text x="212" y="478" text-anchor="middle" class="label" fill="#ffffff">b</text>
+    <circle cx="375" cy="392" r="22" class="highlight"/><text x="375" y="398" text-anchor="middle" class="label ink">d'</text>
+    <circle cx="375" cy="472" r="22" fill="#2563eb" class="node"/><text x="375" y="478" text-anchor="middle" class="label" fill="#ffffff">c</text>
+    <circle cx="431" cy="472" r="22" fill="#2563eb" class="node"/><text x="431" y="478" text-anchor="middle" class="label" fill="#ffffff">e</text>
+    <text x="110" y="583" class="small muted">internal edges: within a partition</text>
+    <line x1="112" y1="600" x2="154" y2="600" class="internal"/>
+    <text x="165" y="605" class="small muted">external edges: across partitions</text>
+    <line x1="380" y1="600" x2="422" y2="600" class="external"/>
+  </g>
+  <path d="M 262 392 C 283 370 301 370 323 392" fill="none" stroke="#27a267" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="293" y="360" text-anchor="middle" class="label" fill="#27a267">d &#8596; d'</text>
+  <text x="98" y="670" class="small muted">d &#8712; C<tspan baseline-shift="sub" font-size="10">j</tspan> &#160;&#160;&#160; d' &#8712; C<tspan baseline-shift="sub" font-size="10">j'</tspan></text>
+
+  <!-- center: definitions and formula -->
+  <g filter="url(#shadow)">
+    <rect x="560" y="210" width="505" height="420" rx="20" class="soft"/>
+  </g>
+  <text x="590" y="245" class="step muted">KL GAIN FUNCTION</text>
+  <text x="590" y="275" class="label ink">Internal versus external weight</text>
+  <g transform="translate(590 300)">
+    <rect width="205" height="88" rx="12" fill="#f3efff" stroke="#d4c7fa"/>
+    <text x="20" y="31" class="label" fill="#7c3aed">E<tspan baseline-shift="sub" font-size="11">d</tspan></text>
+    <text x="61" y="31" class="small muted">external weight</text>
+    <text x="20" y="59" class="small muted">total w<tspan baseline-shift="sub" font-size="10">d,i</tspan> to C<tspan baseline-shift="sub" font-size="10">j'</tspan></text>
+    <rect x="225" width="205" height="88" rx="12" fill="#f3efff" stroke="#d4c7fa"/>
+    <text x="245" y="31" class="label" fill="#7c3aed">I<tspan baseline-shift="sub" font-size="11">d</tspan></text>
+    <text x="286" y="31" class="small muted">internal weight</text>
+    <text x="245" y="59" class="small muted">total w<tspan baseline-shift="sub" font-size="10">d,i</tspan> to C<tspan baseline-shift="sub" font-size="10">j</tspan></text>
+  </g>
+  <g transform="translate(590 410)">
+    <rect width="445" height="126" rx="14" fill="#f9fbff" stroke="#9fb5ef" stroke-width="2"/>
+    <text x="222" y="31" text-anchor="middle" class="label" fill="#2f5eff">GAIN_KL</text>
+    <text x="222" y="70" text-anchor="middle" class="body ink">= (E<tspan baseline-shift="sub" font-size="12">d</tspan> - I<tspan baseline-shift="sub" font-size="12">d</tspan>) + (E<tspan baseline-shift="sub" font-size="12">d'</tspan> - I<tspan baseline-shift="sub" font-size="12">d'</tspan>)</text>
+    <text x="222" y="101" text-anchor="middle" class="body ink">- 2 w<tspan baseline-shift="sub" font-size="12">d,d'</tspan></text>
+  </g>
+  <g transform="translate(590 558)">
+    <circle cx="15" cy="15" r="14" fill="#fff2df" stroke="#e6bd78" stroke-width="2"/>
+    <text x="15" y="21" text-anchor="middle" class="label" fill="#a46a14">2</text>
+    <text x="42" y="11" class="small ink">The edge d &#8596; d' is counted twice,</text>
+    <text x="42" y="32" class="small muted">but remains cross-partition after the swap.</text>
+  </g>
+  <text x="590" y="603" class="small" fill="#d45161">subtract 2 w<tspan baseline-shift="sub" font-size="10">d,d'</tspan> to correct the double count</text>
+
+  <!-- right: warning and misalignment -->
+  <g filter="url(#shadow)">
+    <rect x="1105" y="210" width="425" height="420" rx="20" class="soft"/>
+  </g>
+  <text x="1135" y="245" class="step muted">WHAT KL IS MISSING</text>
+  <text x="1135" y="280" class="label ink">High positive KL gain</text>
+  <path d="M 1140 310 H 1460" stroke="#27a267" stroke-width="4" marker-end="url(#arrow)"/>
+  <text x="1135" y="345" class="body" fill="#27a267">attractive swap for ordinary</text>
+  <text x="1135" y="368" class="body" fill="#27a267">graph partitioning</text>
+
+  <rect x="1135" y="395" width="365" height="62" rx="11" fill="#fff0f1" stroke="#eba7af" stroke-width="2"/>
+  <text x="1155" y="420" class="label" fill="#c33e50">BUT</text>
+  <text x="1205" y="420" class="small ink">this paper's true objective is not</text>
+  <text x="1155" y="443" class="small ink">ordinary edge-cut cost.</text>
+
+  <g transform="translate(1135 476)">
+    <rect width="365" height="37" rx="8" fill="#f4f6fa" stroke="#d7dfeb"/><text x="18" y="25" class="label ink">DATAP-COST</text><text x="330" y="25" text-anchor="end" class="small muted">bottleneck max</text>
+    <rect y="48" width="365" height="85" rx="8" fill="#f4f6fa" stroke="#d7dfeb"/><text x="18" y="73" class="label ink">PIPELINEP-COST</text><text x="18" y="97" class="small muted">perfect matching + bottleneck max</text><text x="18" y="119" class="small muted">+ open-loop TSP</text>
+  </g>
+  <text x="1135" y="612" class="label" fill="#d45161">High GAIN_KL &#8800; necessarily lower COMM-COST</text>
+
+  <!-- footer -->
+  <line x1="70" y1="718" x2="1530" y2="718" stroke="#d7dfeb" stroke-width="2"/>
+  <g transform="translate(70 748)">
+    <rect width="1460" height="78" rx="15" fill="#fdf7e8" stroke="#e9d394" stroke-width="2"/>
+    <text x="28" y="32" class="label" fill="#a46a14">Key takeaway:</text>
+    <text x="173" y="32" class="body ink">KL optimizes a generic graph-partition objective,</text>
+    <text x="173" y="57" class="body ink">which is poorly aligned with this paper's communication model.</text>
+  </g>
+  <g transform="translate(95 865)">
+    <circle cx="8" cy="0" r="6" fill="#7c3aed"/><text x="22" y="5" class="small muted">C<tspan baseline-shift="sub" font-size="9">j</tspan></text>
+    <circle cx="77" cy="0" r="6" fill="#2563eb"/><text x="91" y="5" class="small muted">C<tspan baseline-shift="sub" font-size="9">j'</tspan></text>
+    <line x1="150" y1="0" x2="190" y2="0" class="internal"/><text x="202" y="5" class="small muted">internal</text>
+    <line x1="275" y1="0" x2="315" y2="0" class="external"/><text x="327" y="5" class="small muted">external</text>
+  </g>
+</svg>
